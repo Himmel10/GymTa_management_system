@@ -1,0 +1,485 @@
+{% extends "base.html" %}
+{% block title %}Memberships{% endblock %}
+{% block page_title %}Memberships{% endblock %}
+
+{% block content %}
+<!-- Plan Overview Cards -->
+<div class="plans-overview" style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:28px">
+    <div style="background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px">
+        <div style="font-family:var(--font-display);font-size:20px;font-weight:800;margin-bottom:2px">Basic</div>
+        <div class="text-accent fw-700" style="font-size:22px;font-family:var(--font-display)">₱999<span style="font-size:13px;color:var(--text-muted);font-weight:400">/mo</span></div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:6px">Gym access only<br>30-day cycle</div>
+    </div>
+    <div style="background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px">
+        <div style="font-family:var(--font-display);font-size:20px;font-weight:800;margin-bottom:2px">Standard</div>
+        <div class="text-accent fw-700" style="font-size:22px;font-family:var(--font-display)">₱1,799<span style="font-size:13px;color:var(--text-muted);font-weight:400">/mo</span></div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:6px">+ 4 trainer sessions<br>30-day cycle</div>
+    </div>
+    <div style="background:var(--accent-dim);border:1px solid rgba(245,166,35,.35);border-radius:var(--radius-lg);padding:18px">
+        <div style="font-family:var(--font-display);font-size:20px;font-weight:800;margin-bottom:2px">Premium</div>
+        <div class="text-accent fw-700" style="font-size:22px;font-family:var(--font-display)">₱2,999<span style="font-size:13px;color:var(--text-muted);font-weight:400">/mo</span></div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:6px">+ 8 trainer sessions<br>30-day cycle</div>
+    </div>
+    <div style="background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:18px">
+        <div style="font-family:var(--font-display);font-size:20px;font-weight:800;margin-bottom:2px">Annual</div>
+        <div class="text-accent fw-700" style="font-size:22px;font-family:var(--font-display)">₱9,999<span style="font-size:13px;color:var(--text-muted);font-weight:400">/yr</span></div>
+        <div style="font-size:12px;color:var(--text-muted);margin-top:6px">Unlimited gym access<br>365-day cycle</div>
+    </div>
+</div>
+
+<div class="toolbar">
+    <div class="search-wrap">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" class="search-input" id="msSearch" placeholder="Search memberships...">
+    </div>
+    <select class="form-control" id="filterMs" style="width:160px" onchange="loadMemberships()">
+        <option value="">All Statuses</option>
+        <option value="active">Active</option>
+        <option value="expired">Expired</option>
+    </select>
+    <button class="btn btn-ghost" onclick="openManagePlansModal()" style="margin-left:auto">
+        <i class="fa-solid fa-sliders"></i> Manage Plans
+    </button>
+    <button class="btn btn-primary" onclick="openModal_AddMs()">
+        <i class="fa-solid fa-id-card"></i> Add Membership
+    </button>
+</div>
+
+<div class="table-wrap">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Member</th>
+                <th>Plan</th>
+                <th>Price</th>
+                <th>Start</th>
+                <th>Expires</th>
+                <th>Days Left</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody id="msTbody">
+            <tr><td colspan="8"><div class="empty-state" style="padding:40px"><i class="fa-solid fa-spinner fa-spin"></i><p>Loading...</p></div></td></tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- ADD MEMBERSHIP MODAL -->
+<div class="modal" id="addMsModal">
+    <div class="modal-header">
+        <h3 class="modal-title">Add Membership</h3>
+        <button class="modal-close" onclick="closeModal('addMsModal')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+        <div class="form-group" style="margin-bottom:14px">
+            <label class="form-label">Member *</label>
+            <select class="form-control" id="msMemberId">
+                <option value="">— Select Member —</option>
+            </select>
+        </div>
+        <div class="form-group" style="margin-bottom:14px">
+            <label class="form-label">Plan *</label>
+            <div class="plans-grid" id="msPlansGrid">
+                <div class="empty-state" style="grid-column:1/-1;padding:20px"><i class="fa-solid fa-spinner fa-spin"></i></div>
+            </div>
+            <input type="hidden" id="msPlanKey" value="">
+        </div>
+        <div class="form-group">
+            <label class="form-label">Start Date</label>
+            <input type="date" class="form-control" id="msStartDate">
+        </div>
+    </div>
+    <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeModal('addMsModal')">Cancel</button>
+        <button class="btn btn-primary" onclick="submitAddMs()"><i class="fa-solid fa-id-card"></i> Add Membership</button>
+    </div>
+</div>
+
+<!-- EDIT MEMBERSHIP MODAL -->
+<div class="modal" id="editMsModal">
+    <div class="modal-header">
+        <h3 class="modal-title">Edit Membership</h3>
+        <button class="modal-close" onclick="closeModal('editMsModal')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+        <div class="form-group" style="margin-bottom:14px">
+            <label class="form-label">Plan *</label>
+            <div class="plans-grid" id="editMsPlansGrid">
+                <div class="empty-state" style="grid-column:1/-1;padding:20px"><i class="fa-solid fa-spinner fa-spin"></i></div>
+            </div>
+            <input type="hidden" id="editMsPlanKey" value="">
+        </div>
+        <div class="form-group">
+            <label class="form-label">Start Date</label>
+            <input type="date" class="form-control" id="editMsStartDate">
+        </div>
+        <input type="hidden" id="editMsId">
+    </div>
+    <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeModal('editMsModal')">Cancel</button>
+        <button class="btn btn-primary" onclick="submitEditMs()"><i class="fa-solid fa-save"></i> Save Changes</button>
+    </div>
+</div>
+
+<!-- MANAGE PLANS MODAL -->
+<div class="modal" id="managePlansModal">
+    <div class="modal-header">
+        <h3 class="modal-title">Manage Membership Plans</h3>
+        <button class="modal-close" onclick="closeModal('managePlansModal')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body" id="managePlansBody">
+        <div class="empty-state"><i class="fa-solid fa-spinner fa-spin"></i><p>Loading...</p></div>
+    </div>
+    <div class="modal-footer">
+        <button class="btn btn-primary" onclick="openAddPlanForm()" style="margin-right:auto"><i class="fa-solid fa-plus"></i> Add New Plan</button>
+        <button class="btn btn-ghost" onclick="closeModal('managePlansModal')">Close</button>
+    </div>
+</div>
+
+<!-- ADD NEW PLAN MODAL -->
+<div class="modal" id="addPlanModal">
+    <div class="modal-header">
+        <h3 class="modal-title">Create New Plan</h3>
+        <button class="modal-close" onclick="closeModal('addPlanModal')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+        <div class="form-group" style="margin-bottom:14px">
+            <label class="form-label">Plan Name *</label>
+            <input type="text" class="form-control" id="newPlanName" placeholder="e.g., Quarter Annual" autofocus>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px">
+            <div class="form-group">
+                <label class="form-label">Price (₱) *</label>
+                <input type="number" class="form-control" id="newPlanPrice" placeholder="0" min="0">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Duration (Days) *</label>
+                <input type="number" class="form-control" id="newPlanDuration" placeholder="0" min="1">
+            </div>
+        </div>
+        <div class="form-group" style="margin-bottom:14px">
+            <label class="form-label">Trainer Sessions</label>
+            <input type="number" class="form-control" id="newPlanSessions" placeholder="0" min="0" value="0">
+        </div>
+        <div class="form-group">
+            <label class="form-label">Description</label>
+            <textarea class="form-control" id="newPlanDescription" placeholder="Plan description" style="font-size:13px;resize:vertical;min-height:60px"></textarea>
+        </div>
+    </div>
+    <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeModal('addPlanModal')">Cancel</button>
+        <button class="btn btn-primary" onclick="submitNewPlan()"><i class="fa-solid fa-save"></i> Create Plan</button>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let msPlan = '';
+let editMsPlan = '';
+
+async function renderPlansGrid(gridId, inputId, onSelectCallback) {
+    try {
+        const plans = await apiGet('/api/plans');
+        const grid = document.getElementById(gridId);
+        const planEntries = Object.entries(plans).sort((a, b) => a[1].price - b[1].price);
+        
+        if (planEntries.length === 0) {
+            grid.innerHTML = '<div style="grid-column:1/-1;padding:20px;text-align:center;color:var(--text-muted)">No plans available</div>';
+            return;
+        }
+        
+        grid.innerHTML = planEntries.map(([key, plan]) => {
+            const durationText = plan.duration_days === 365 ? '/yr' : (plan.duration_days === 30 ? '/mo' : `/${plan.duration_days}d`);
+            return `
+                <div class="plan-option" data-plan="${key}">
+                    <div class="plan-option-name">${plan.name}</div>
+                    <div class="plan-option-price">₱${plan.price.toLocaleString()}${durationText}</div>
+                    <div class="plan-option-detail">${plan.description || (plan.sessions > 0 ? `+ ${plan.sessions} sessions` : 'Gym access')}</div>
+                </div>
+            `;
+        }).join('');
+        
+        // Set first plan as selected by default
+        if (planEntries.length > 0) {
+            const firstPlanKey = planEntries[0][0];
+            grid.querySelector(`[data-plan="${firstPlanKey}"]`).classList.add('selected');
+            document.getElementById(inputId).value = firstPlanKey;
+            if (onSelectCallback) onSelectCallback(firstPlanKey);
+        }
+        
+        // Attach click handlers
+        grid.querySelectorAll('.plan-option').forEach(opt => {
+            opt.addEventListener('click', () => {
+                grid.querySelectorAll('.plan-option').forEach(o => o.classList.remove('selected'));
+                opt.classList.add('selected');
+                const planKey = opt.dataset.plan;
+                document.getElementById(inputId).value = planKey;
+                if (onSelectCallback) onSelectCallback(planKey);
+            });
+        });
+    } catch(e) {
+        showToast('Failed to load plans', 'error');
+    }
+}
+
+async function openModal_AddMs() {
+    await renderPlansGrid('msPlansGrid', 'msPlanKey', (key) => { msPlan = key; });
+    openModal('addMsModal');
+}
+
+async function openModal_EditMs() {
+    await renderPlansGrid('editMsPlansGrid', 'editMsPlanKey', (key) => { editMsPlan = key; });
+}
+
+document.getElementById('msStartDate').value = new Date().toISOString().slice(0, 10);
+
+async function loadMemberSelect() {
+    const members = await apiGet('/api/members');
+    const sel = document.getElementById('msMemberId');
+    sel.innerHTML = '<option value="">— Select Member —</option>' +
+        members.map(m => `<option value="${m.member_id}">${m.full_name}</option>`).join('');
+}
+
+async function loadMemberships() {
+    try {
+        const memberships = await apiGet('/api/memberships');
+        const filter = document.getElementById('filterMs').value;
+        const filtered = filter ? memberships.filter(m => m.status === filter) : memberships;
+        const tbody = document.getElementById('msTbody');
+
+        if (filtered.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="7">${emptyStateHTML('fa-id-card', 'No memberships found')}</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = filtered.map(ms => {
+            const daysLeft = ms.days_remaining;
+            let daysColor = 'var(--text-primary)';
+            if (daysLeft <= 7 && ms.status === 'active') daysColor = 'var(--red)';
+            else if (daysLeft <= 14 && ms.status === 'active') daysColor = 'var(--accent)';
+            return `<tr class="ms-row">
+                <td class="fw-700">${ms.member_name}</td>
+                <td><span class="badge badge-${ms.plan_key}">${ms.plan_name}</span></td>
+                <td class="fw-700">${formatCurrency(ms.price)}</td>
+                <td class="text-secondary">${formatDate(ms.start_date)}</td>
+                <td class="text-secondary">${formatDate(ms.end_date)}</td>
+                <td><span style="font-weight:700;color:${daysColor}">${ms.status === 'active' ? daysLeft + 'd' : '—'}</span></td>
+                <td>${badgeHTML(ms.status)}</td>
+                <td>
+                    <div style="display:flex;gap:6px">
+                        <button class="btn btn-ghost btn-sm" onclick="openEditMsModal('${ms.membership_id}')"><i class="fa-solid fa-edit"></i></button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteMs('${ms.membership_id}', '${ms.member_name}')"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                </td>
+            </tr>`;
+        }).join('');
+
+        bindSearch('msSearch', '.ms-row');
+    } catch(e) { showToast('Failed to load memberships', 'error'); }
+}
+
+async function submitAddMs() {
+    const data = {
+        member_id:  document.getElementById('msMemberId').value,
+        plan_key:   msPlan,
+        start_date: document.getElementById('msStartDate').value,
+    };
+    if (!data.member_id) { showToast('Please select a member', 'error'); return; }
+    try {
+        await apiPost('/api/memberships', data);
+        showToast('Membership added successfully', 'success');
+        closeModal('addMsModal');
+        document.getElementById('msMemberId').value = '';
+        loadMemberships();
+    } catch(e) { showToast(e.message, 'error'); }
+}
+
+async function openEditMsModal(membershipId) {
+    try {
+        const memberships = await apiGet('/api/memberships');
+        const ms = memberships.find(m => m.membership_id === membershipId);
+        if (!ms) {
+            showToast('Membership not found', 'error');
+            return;
+        }
+        document.getElementById('editMsId').value = membershipId;
+        document.getElementById('editMsStartDate').value = ms.start_date;
+        
+        // Render plans and select the current one
+        await renderPlansGrid('editMsPlansGrid', 'editMsPlanKey', (key) => { editMsPlan = key; });
+        
+        // Set the current plan as selected
+        editMsPlan = ms.plan_key;
+        const grid = document.getElementById('editMsPlansGrid');
+        grid.querySelectorAll('.plan-option').forEach(o => o.classList.remove('selected'));
+        const currentPlan = grid.querySelector(`[data-plan="${ms.plan_key}"]`);
+        if (currentPlan) {
+            currentPlan.classList.add('selected');
+        }
+        document.getElementById('editMsPlanKey').value = ms.plan_key;
+        
+        openModal('editMsModal');
+    } catch(e) {
+        showToast('Failed to load membership', 'error');
+    }
+}
+
+async function submitEditMs() {
+    const membershipId = document.getElementById('editMsId').value;
+    const data = {
+        plan_key:   editMsPlan,
+        start_date: document.getElementById('editMsStartDate').value,
+    };
+    try {
+        await apiPut(`/api/memberships/${membershipId}`, data);
+        showToast('Membership updated successfully', 'success');
+        closeModal('editMsModal');
+        loadMemberships();
+    } catch(e) { showToast(e.message, 'error'); }
+}
+
+async function deleteMs(membershipId, memberName) {
+    if (!confirm(`Delete membership for ${memberName}? This cannot be undone.`)) return;
+    try {
+        await apiDelete(`/api/memberships/${membershipId}`);
+        showToast(`Membership removed`, 'info');
+        loadMemberships();
+    } catch(e) { showToast(e.message, 'error'); }
+}
+
+loadMemberSelect();
+loadMemberships();
+
+async function loadManagePlans() {
+    try {
+        const plans = await apiGet('/api/plans');
+        const body = document.getElementById('managePlansBody');
+        body.innerHTML = `
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px">
+                ${Object.entries(plans).sort((a, b) => a[1].price - b[1].price).map(([key, plan]) => `
+                    <div style="background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;display:flex;flex-direction:column;gap:12px;position:relative">
+                        <button class="btn btn-danger btn-sm" onclick="deletePlan('${key}', '${plan.name}')" style="position:absolute;top:10px;right:10px;padding:4px 8px"><i class="fa-solid fa-trash-alt"></i></button>
+                        <div>
+                            <label class="form-label" style="font-size:11px;text-transform:uppercase;letter-spacing:0.5px;font-weight:700;color:var(--text-muted);margin-bottom:6px">Plan Name</label>
+                            <input type="text" class="form-control" id="plan_name_${key}" value="${plan.name}" placeholder="Plan name" style="font-weight:600;font-size:16px">
+                        </div>
+                        <div>
+                            <label class="form-label" style="font-size:11px;text-transform:uppercase;letter-spacing:0.5px;font-weight:700;color:var(--text-muted);margin-bottom:6px">Description</label>
+                            <textarea class="form-control" id="plan_desc_${key}" placeholder="Plan description" style="font-size:13px;resize:vertical;min-height:60px">${plan.description || ''}</textarea>
+                        </div>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+                            <div>
+                                <label class="form-label" style="font-size:11px;text-transform:uppercase;letter-spacing:0.5px;font-weight:700;color:var(--text-muted);margin-bottom:6px">Price (₱)</label>
+                                <input type="number" class="form-control" id="plan_price_${key}" value="${plan.price}" placeholder="0" style="text-align:center;font-weight:600">
+                            </div>
+                            <div>
+                                <label class="form-label" style="font-size:11px;text-transform:uppercase;letter-spacing:0.5px;font-weight:700;color:var(--text-muted);margin-bottom:6px">Duration (Days)</label>
+                                <input type="number" class="form-control" id="plan_duration_${key}" value="${plan.duration_days}" placeholder="0" style="text-align:center;font-weight:600">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="form-label" style="font-size:11px;text-transform:uppercase;letter-spacing:0.5px;font-weight:700;color:var(--text-muted);margin-bottom:6px">Trainer Sessions</label>
+                            <input type="number" class="form-control" id="plan_sessions_${key}" value="${plan.sessions}" placeholder="0" style="text-align:center;font-weight:600">
+                        </div>
+                        <button class="btn btn-primary" onclick="savePlan('${key}')" style="margin-top:6px;width:100%"><i class="fa-solid fa-save"></i> Save Changes</button>
+                    </div>
+                `).join('')}
+            </div>
+        `;
+    } catch(e) { showToast('Failed to load plans', 'error'); }
+}
+
+async function savePlan(planKey) {
+    const data = {
+        name: document.getElementById(`plan_name_${planKey}`).value.trim(),
+        price: parseInt(document.getElementById(`plan_price_${planKey}`).value) || 0,
+        duration_days: parseInt(document.getElementById(`plan_duration_${planKey}`).value) || 1,
+        sessions: parseInt(document.getElementById(`plan_sessions_${planKey}`).value) || 0,
+        description: document.getElementById(`plan_desc_${planKey}`).value.trim(),
+    };
+    
+    if (!data.name || data.price < 0 || data.duration_days < 1) {
+        showToast('Please fill in all fields with valid values', 'error');
+        return;
+    }
+    
+    try {
+        await apiPut(`/api/plans/${planKey}`, data);
+        showToast('Plan updated successfully', 'success');
+        loadManagePlans();
+    } catch(e) { showToast(e.message, 'error'); }
+}
+
+async function deletePlan(planKey, planName) {
+    if (!confirm(`Delete plan "${planName}"? Any memberships using this plan cannot be recreated.`)) return;
+    
+    try {
+        await apiDelete(`/api/plans/${planKey}`);
+        showToast(`Plan "${planName}" deleted successfully`, 'success');
+        loadManagePlans();
+    } catch(e) {
+        showToast(e.message || 'Failed to delete plan', 'error');
+    }
+}
+
+// Load manage plans when modal opens
+function openManagePlansModal() {
+    loadManagePlans();
+    openModal('managePlansModal');
+}
+
+function openAddPlanForm() {
+    document.getElementById('newPlanName').value = '';
+    document.getElementById('newPlanPrice').value = '';
+    document.getElementById('newPlanDuration').value = '';
+    document.getElementById('newPlanSessions').value = '0';
+    document.getElementById('newPlanDescription').value = '';
+    openModal('addPlanModal');
+}
+
+async function submitNewPlan() {
+    const name = document.getElementById('newPlanName').value.trim();
+    const price = document.getElementById('newPlanPrice').value;
+    const duration = document.getElementById('newPlanDuration').value;
+    const sessions = document.getElementById('newPlanSessions').value || '0';
+    const description = document.getElementById('newPlanDescription').value.trim();
+    
+    // Validation
+    if (!name) {
+        showToast('Please enter a plan name', 'error');
+        return;
+    }
+    if (!price || parseInt(price) < 0) {
+        showToast('Please enter a valid price', 'error');
+        return;
+    }
+    if (!duration || parseInt(duration) < 1) {
+        showToast('Duration must be at least 1 day', 'error');
+        return;
+    }
+    
+    try {
+        const data = {
+            name: name,
+            price: parseInt(price),
+            duration_days: parseInt(duration),
+            sessions: parseInt(sessions),
+            description: description,
+        };
+        
+        const response = await apiPost('/api/plans', data);
+        showToast(`Plan "${name}" created successfully!`, 'success');
+        closeModal('addPlanModal');
+        loadManagePlans(); // Reload plans
+    } catch(e) {
+        showToast(e.message || 'Failed to create plan', 'error');
+    }
+}
+
+loadMemberSelect();
+loadMemberships();
+</script>
+{% endblock %}

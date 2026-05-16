@@ -1,0 +1,463 @@
+{% extends "base.html" %}
+{% block title %}Attendance{% endblock %}
+{% block page_title %}Attendance{% endblock %}
+
+{% block content %}
+<div style="display:grid;grid-template-columns:360px 1fr;gap:24px;align-items:start">
+
+    <!-- LEFT: Check-in Panel -->
+    <div>
+        <div class="section-header"><h2 class="section-title">Check-in / Check-out</h2></div>
+
+        <!-- Tab Selector for Member vs Walk-in -->
+        <div style="display:flex;gap:0;margin-bottom:14px;background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden">
+            <button class="btn btn-sm" id="memberTab" style="flex:1;border:none;border-radius:0;background:var(--accent-primary);color:white;cursor:pointer;padding:12px" onclick="switchTab('member')">
+                <i class="fa-solid fa-id-badge"></i> Members
+            </button>
+            <div style="width:1px;background:var(--border);opacity:0.5"></div>
+            <button class="btn btn-sm" id="walkinTab" style="flex:1;border:none;border-radius:0;background:transparent;color:var(--text-primary);cursor:pointer;padding:12px" onclick="switchTab('walkin')">
+                <i class="fa-solid fa-ticket"></i> Per Sessions
+            </button>
+        </div>
+
+        <!-- Member Check-in Form -->
+        <div id="memberForm" style="background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;margin-bottom:16px">
+            <div class="form-group" style="margin-bottom:14px">
+                <label class="form-label">Member</label>
+                <select class="form-control" id="checkinMemberId">
+                    <option value="">— Select Member —</option>
+                </select>
+            </div>
+            <div class="form-group" style="margin-bottom:16px">
+                <label class="form-label">Notes (optional)</label>
+                <input type="text" class="form-control" id="checkinNotes" placeholder="e.g. morning session">
+            </div>
+            <button class="btn btn-primary" style="width:100%" onclick="doCheckin()">
+                <i class="fa-solid fa-arrow-right-to-bracket"></i> Check In
+            </button>
+        </div>
+
+        <!-- Walk-in Check-in Form -->
+        <div id="walkinForm" style="background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;margin-bottom:16px;display:none">
+            <div class="form-group" style="margin-bottom:12px">
+                <label class="form-label">Visitor Name *</label>
+                <input type="text" class="form-control" id="walkinName" placeholder="Full name">
+            </div>
+            <div class="form-group" style="margin-bottom:12px">
+                <label class="form-label">Phone Number</label>
+                <input type="tel" class="form-control" id="walkinPhone" placeholder="e.g. 09123456789">
+            </div>
+            <div class="form-group" style="margin-bottom:14px">
+                <label class="form-label">Session Time *</label>
+                <div id="sessionPricingContainer" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px">
+                    <div class="empty-state" style="grid-column:1/-1;padding:10px;font-size:12px"><i class="fa-solid fa-spinner fa-spin"></i> Loading prices...</div>
+                </div>
+                <div id="sessionHoursInfo" style="font-size:11px;color:var(--text-muted);line-height:1.4">Loading...</div>
+            </div>
+            <div class="form-group" style="margin-bottom:14px">
+                <label class="form-label">Notes (optional)</label>
+                <input type="text" class="form-control" id="walkinNotes" placeholder="e.g. first time visitor">
+            </div>
+            <button class="btn btn-primary" style="width:100%" onclick="doWalkinCheckin()">
+                <i class="fa-solid fa-ticket"></i> Check In Walk-in
+            </button>
+        </div>
+
+        <!-- Active check-ins -->
+        <div class="section-header"><h2 class="section-title" style="font-size:15px">Currently Inside</h2></div>
+        <div id="activePanel">
+            <div class="empty-state" style="padding:30px;background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-lg)">
+                <i class="fa-solid fa-door-open"></i><p>No active check-ins</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT: History -->
+    <div>
+        <div class="toolbar" style="display:flex;align-items:center;gap:8px">
+            <h2 class="section-title">Attendance Log</h2>
+            <button class="btn btn-ghost" onclick="openSessionPricingModal()" title="Edit session prices">
+                <i class="fa-solid fa-sliders"></i> Session Pricing
+            </button>
+            <div id="bulkActionsBar" style="margin-left:auto;display:none;display:flex;align-items:center;gap:8px">
+                <span id="selectedCountText" style="font-size:13px;color:var(--text-secondary)">0 selected</span>
+                <button class="btn btn-danger" onclick="deleteSelectedAttendance()" title="Delete selected records">
+                    <i class="fa-solid fa-trash-alt"></i> Delete Selected
+                </button>
+                <button class="btn btn-ghost" onclick="clearSelection()">
+                    Clear
+                </button>
+            </div>
+            <div class="search-wrap" style="margin-left:auto" id="searchWrap">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" class="search-input" id="attSearch" placeholder="Search log...">
+            </div>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th style="width:40px"><input type="checkbox" id="selectAllAtt" onchange="toggleSelectAll()" title="Select/deselect all"></th>
+                        <th>Member</th>
+                        <th>Check-in</th>
+                        <th>Check-out</th>
+                        <th>Duration</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+                <tbody id="attTbody">
+                    <tr><td colspan="6"><div class="empty-state" style="padding:40px"><i class="fa-solid fa-clock-rotate-left"></i><p>Loading...</p></div></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- SESSION PRICING SETTINGS MODAL -->
+<div class="modal" id="sessionPricingModal">
+    <div class="modal-header">
+        <h3 class="modal-title">Session Pricing Settings</h3>
+        <button class="modal-close" onclick="closeModal('sessionPricingModal')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body" id="sessionPricingBody">
+        <div class="empty-state"><i class="fa-solid fa-spinner fa-spin"></i><p>Loading...</p></div>
+    </div>
+    <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeModal('sessionPricingModal')">Close</button>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let currentTab = 'member';
+
+function switchTab(tab) {
+    currentTab = tab;
+    const memberForm = document.getElementById('memberForm');
+    const walkinForm = document.getElementById('walkinForm');
+    const memberTab = document.getElementById('memberTab');
+    const walkinTab = document.getElementById('walkinTab');
+    
+    if (tab === 'member') {
+        memberForm.style.display = 'block';
+        walkinForm.style.display = 'none';
+        memberTab.style.background = 'var(--accent-primary)';
+        memberTab.style.color = 'white';
+        walkinTab.style.background = 'transparent';
+        walkinTab.style.color = 'var(--text-primary)';
+    } else {
+        memberForm.style.display = 'none';
+        walkinForm.style.display = 'block';
+        memberTab.style.background = 'transparent';
+        memberTab.style.color = 'var(--text-primary)';
+        walkinTab.style.background = 'var(--accent-primary)';
+        walkinTab.style.color = 'white';
+    }
+}
+
+async function loadMemberSelect() {
+    try {
+        const members = await apiGet('/api/members');
+        const sel = document.getElementById('checkinMemberId');
+        sel.innerHTML = '<option value="">— Select Member —</option>' +
+            members.map(m => `<option value="${m.member_id}">${m.full_name} (${m.member_id})</option>`).join('');
+    } catch(e) {}
+}
+
+async function doCheckin() {
+    const memberId = document.getElementById('checkinMemberId').value;
+    const notes = document.getElementById('checkinNotes').value.trim();
+    if (!memberId) { showToast('Please select a member', 'error'); return; }
+    try {
+        const res = await apiPost('/api/attendance/checkin', { member_id: memberId, notes });
+        showToast(`${res.member_name} checked in`, 'success');
+        document.getElementById('checkinNotes').value = '';
+        document.getElementById('checkinMemberId').value = '';
+        loadActivePanel();
+        loadAttLog();
+    } catch(e) { showToast(e.message, 'error'); }
+}
+
+async function doWalkinCheckin() {
+    const name = document.getElementById('walkinName').value.trim();
+    const phone = document.getElementById('walkinPhone').value.trim();
+    const sessionType = document.querySelector('input[name="sessionType"]:checked').value;
+    const notes = document.getElementById('walkinNotes').value.trim();
+    
+    if (!name) {
+        showToast('Visitor name is required', 'error');
+        return;
+    }
+    
+    if (!sessionType) {
+        showToast('Please select a session time', 'error');
+        return;
+    }
+    
+    try {
+        const res = await apiPost('/api/attendance/walkin-checkin', {
+            visitor_name: name,
+            visitor_phone: phone,
+            session_type: sessionType,
+            notes: notes
+        });
+        showToast(res.message || `${name} checked in successfully`, 'success');
+        document.getElementById('walkinName').value = '';
+        document.getElementById('walkinPhone').value = '';
+        document.getElementById('walkinNotes').value = '';
+        document.getElementById('sessionType_morning').checked = true;
+        loadActivePanel();
+        loadAttLog();
+    } catch(e) {
+        showToast(e.message || 'Error checking in walk-in visitor', 'error');
+    }
+}
+
+async function doCheckout(attId, name) {
+    try {
+        await apiPut(`/api/attendance/checkout/${attId}`);
+        showToast(`${name} checked out`, 'success');
+        loadActivePanel();
+        loadAttLog();
+    } catch(e) { showToast(e.message, 'error'); }
+}
+
+async function loadActivePanel() {
+    try {
+        const active = await apiGet('/api/attendance/active');
+        const panel = document.getElementById('activePanel');
+        if (active.length === 0) {
+            panel.innerHTML = `<div class="empty-state" style="padding:30px;background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-lg)"><i class="fa-solid fa-door-open"></i><p>No active check-ins</p></div>`;
+            return;
+        }
+        panel.innerHTML = active.map(r => {
+            const elapsed = Math.floor((Date.now() - new Date(r.check_in_time)) / 60000);
+            const isWalkin = r.member_id && r.member_id.startsWith('WI-');
+            let badge = '';
+            if (isWalkin) {
+                const sessionType = r.session_type || 'day_pass';
+                const sessionPrice = r.session_price || 0;
+                const sessionLabel = sessionType.charAt(0).toUpperCase() + sessionType.slice(1);
+                badge = `<span class="badge" style="background:#FF9800;color:white;font-size:10px;margin-left:8px">₱${sessionPrice} (${sessionLabel})</span>`;
+            }
+            return `<div style="background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px;display:flex;align-items:center;gap:12px;margin-bottom:10px">
+                ${avatarHTML(r.photo_url, r.member_name)}
+                <div style="flex:1">
+                    <div class="fw-700">${r.member_name} ${badge}</div>
+                    <div style="font-size:11.5px;color:var(--text-muted)">In: ${formatDateTime(r.check_in_time)}</div>
+                </div>
+                <div style="text-align:right;margin-right:8px">
+                    <div class="fw-700 text-accent font-display" style="font-size:20px">${elapsed}m</div>
+                    <div style="font-size:10px;color:var(--text-muted)">elapsed</div>
+                </div>
+                <button class="btn btn-success btn-sm" onclick="doCheckout('${r.attendance_id}','${r.member_name}')">
+                    <i class="fa-solid fa-right-from-bracket"></i> Out
+                </button>
+            </div>`;
+        }).join('');
+    } catch(e) {}
+}
+
+async function loadAttLog() {
+    try {
+        const records = await apiGet('/api/attendance');
+        const tbody = document.getElementById('attTbody');
+        if (records.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="6">${emptyStateHTML('fa-clock-rotate-left', 'No attendance records yet')}</td></tr>`;
+            return;
+        }
+        tbody.innerHTML = records.map(r => {
+            const isWalkin = r.member_id && r.member_id.startsWith('WI-');
+            let walkinBadge = '';
+            if (isWalkin && r.session_type) {
+                const sessionLabel = r.session_type.charAt(0).toUpperCase() + r.session_type.slice(1);
+                walkinBadge = ` <span class="badge" style="background:#FF9800;color:white;font-size:10px">₱${r.session_price} ${sessionLabel}</span>`;
+            } else if (isWalkin) {
+                walkinBadge = ' <span class="badge" style="background:#FF9800;color:white;font-size:10px">Walk-in</span>';
+            }
+            return `<tr class="att-row" data-att-id="${r.attendance_id}">
+            <td style="width:40px"><input type="checkbox" class="att-checkbox" onchange="updateBulkActionsUI()" data-att-id="${r.attendance_id}"></td>
+            <td><div class="member-cell">${avatarHTML(r.photo_url, r.member_name)}<span>${r.member_name}${walkinBadge}</span></div></td>
+            <td>${formatDateTime(r.check_in_time)}</td>
+            <td>${r.check_out_time ? formatDateTime(r.check_out_time) : '<span class="badge badge-active">Inside</span>'}</td>
+            <td>${r.duration_minutes != null ? '<span class="fw-700">' + r.duration_minutes + '</span> min' : '—'}</td>
+            <td class="text-secondary" style="font-size:12px">${r.notes || '—'}</td>
+        </tr>`;
+        }).join('');
+        bindSearch('attSearch', '.att-row');
+        clearSelection();
+    } catch(e) {}
+}
+
+let sessionPricing = {};
+
+async function loadSessionPricing() {
+    try {
+        sessionPricing = await apiGet('/api/session-pricing');
+        renderSessionPricingButtons();
+        renderSessionHoursInfo();
+    } catch(e) {
+        console.error('Failed to load session pricing:', e);
+    }
+}
+
+function renderSessionPricingButtons() {
+    const container = document.getElementById('sessionPricingContainer');
+    const sessions = ['morning', 'afternoon', 'night'];
+    
+    container.innerHTML = sessions.map(session => {
+        const info = sessionPricing[session] || { price: 0, hours: '' };
+        return `
+            <label style="display:flex;align-items:center;gap:8px;padding:10px;background:var(--bg-primary);border:1px solid var(--border);border-radius:var(--radius-md);cursor:pointer;font-size:13px">
+                <input type="radio" id="sessionType_${session}" name="sessionType" value="${session}" ${session === 'morning' ? 'checked' : ''}> 
+                ${session.charAt(0).toUpperCase() + session.slice(1)} (₱${info.price})
+            </label>
+        `;
+    }).join('');
+}
+
+function renderSessionHoursInfo() {
+    const sessions = ['morning', 'afternoon', 'night'];
+    const infoText = sessions.map(s => {
+        const info = sessionPricing[s] || {};
+        return `${s.charAt(0).toUpperCase() + s.slice(1)}: ${info.hours}`;
+    }).join(' | ');
+    document.getElementById('sessionHoursInfo').textContent = infoText;
+}
+
+async function openSessionPricingModal() {
+    try {
+        const pricing = await apiGet('/api/session-pricing');
+        const body = document.getElementById('sessionPricingBody');
+        
+        if (!pricing || Object.keys(pricing).length === 0) {
+            body.innerHTML = '<div class="empty-state"><i class="fa-solid fa-exclamation-circle"></i><p>No session pricing data available</p></div>';
+            showToast('No session pricing data found', 'warning');
+        } else {
+            body.innerHTML = `
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px">
+                    ${Object.entries(pricing).map(([session, info]) => `
+                        <div style="background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;display:flex;flex-direction:column;gap:12px">
+                            <div>
+                                <label class="form-label" style="font-size:11px;text-transform:uppercase;letter-spacing:0.5px;font-weight:700;color:var(--text-muted);margin-bottom:6px">Session Type</label>
+                                <input type="text" class="form-control" value="${session.charAt(0).toUpperCase() + session.slice(1)}" disabled style="font-weight:600;font-size:16px">
+                            </div>
+                            <div>
+                                <label class="form-label" style="font-size:11px;text-transform:uppercase;letter-spacing:0.5px;font-weight:700;color:var(--text-muted);margin-bottom:6px">Price (₱)</label>
+                                <input type="number" class="form-control" id="price_${session}" value="${info.price}" min="0" style="text-align:center;font-weight:600">
+                            </div>
+                            <div>
+                                <label class="form-label" style="font-size:11px;text-transform:uppercase;letter-spacing:0.5px;font-weight:700;color:var(--text-muted);margin-bottom:6px">Hours</label>
+                                <input type="text" class="form-control" id="hours_${session}" value="${info.hours}" placeholder="e.g. 8 AM - 12 PM" style="text-align:center">
+                            </div>
+                            <button class="btn btn-primary" onclick="saveSessionPricing('${session}')" style="margin-top:6px;width:100%"><i class="fa-solid fa-save"></i> Save</button>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+        openModal('sessionPricingModal');
+    } catch(e) {
+        console.error('Error opening session pricing modal:', e);
+        showToast('Failed to load session pricing: ' + (e.message || 'Unknown error'), 'error');
+    }
+}
+
+async function saveSessionPricing(session) {
+    const price = parseInt(document.getElementById(`price_${session}`).value) || 0;
+    const hours = document.getElementById(`hours_${session}`).value.trim();
+    
+    if (price < 0) {
+        showToast('Price cannot be negative', 'error');
+        return;
+    }
+    
+    try {
+        await apiPut(`/api/session-pricing/${session}`, {
+            price: price,
+            hours: hours
+        });
+        showToast(`${session.charAt(0).toUpperCase() + session.slice(1)} pricing updated`, 'success');
+        // Reload session pricing data and update both modal and walk-in form
+        await loadSessionPricing();
+        // Reload the modal to show updated data
+        await openSessionPricingModal();
+    } catch(e) {
+        showToast(e.message || 'Failed to save pricing', 'error');
+    }
+}
+
+// ─────────────────────────────────────────────
+//  BULK SELECTION & DELETE
+// ─────────────────────────────────────────────
+
+function updateBulkActionsUI() {
+    const checkboxes = document.querySelectorAll('.att-checkbox');
+    const selectAllCheckbox = document.getElementById('selectAllAtt');
+    const bulkBar = document.getElementById('bulkActionsBar');
+    const selectedCount = Array.from(checkboxes).filter(cb => cb.checked).length;
+    const allCount = checkboxes.length;
+    
+    // Update "Select All" checkbox state
+    selectAllCheckbox.checked = selectedCount === allCount && allCount > 0;
+    selectAllCheckbox.indeterminate = selectedCount > 0 && selectedCount < allCount;
+    
+    // Show/hide bulk actions bar
+    bulkBar.style.display = selectedCount > 0 ? 'flex' : 'none';
+    
+    // Update selected count text
+    document.getElementById('selectedCountText').textContent = `${selectedCount} selected`;
+}
+
+function toggleSelectAll() {
+    const selectAllCheckbox = document.getElementById('selectAllAtt');
+    const checkboxes = document.querySelectorAll('.att-checkbox:not([style*="display: none"])');
+    
+    checkboxes.forEach(cb => {
+        cb.checked = selectAllCheckbox.checked;
+    });
+    
+    updateBulkActionsUI();
+}
+
+function clearSelection() {
+    document.querySelectorAll('.att-checkbox').forEach(cb => cb.checked = false);
+    document.getElementById('selectAllAtt').checked = false;
+    document.getElementById('selectAllAtt').indeterminate = false;
+    document.getElementById('bulkActionsBar').style.display = 'none';
+}
+
+async function deleteSelectedAttendance() {
+    const checkboxes = document.querySelectorAll('.att-checkbox:checked');
+    const selectedIds = Array.from(checkboxes).map(cb => cb.dataset.attId);
+    
+    if (selectedIds.length === 0) {
+        showToast('No records selected', 'warning');
+        return;
+    }
+    
+    const confirmed = confirm(`Delete ${selectedIds.length} attendance record(s)? This cannot be undone.`);
+    if (!confirmed) return;
+    
+    try {
+        // Delete each record
+        for (const id of selectedIds) {
+            await apiDelete(`/api/attendance/${id}`);
+        }
+        showToast(`${selectedIds.length} record(s) deleted successfully`, 'success');
+        clearSelection();
+        await loadAttLog();
+    } catch(e) {
+        showToast(e.message || 'Failed to delete records', 'error');
+    }
+}
+
+loadMemberSelect();
+loadSessionPricing();
+loadActivePanel();
+loadAttLog();
+setInterval(loadActivePanel, 15000);
+</script>
+{% endblock %}

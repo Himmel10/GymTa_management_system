@@ -1,0 +1,67 @@
+{
+  "MS-F73B3C65": {
+    "membership_id": "MS-F73B3C65",
+    "member_id": "MBR-F1BCDBDF",
+    "plan_key": "standard",
+    "plan_name": "Standard",
+    "price": 1799,
+    "start_date": "2026-05-13",
+    "end_date": "2026-06-12",
+    "sessions_included": 4,
+    "status": "active",
+    "days_remaining": 30,
+    "member_name": "MJ Ruayana"
+  },
+  "MS-5DA17E38": {
+    "membership_id": "MS-5DA17E38",
+    "member_id": "MBR-2D9A56F8",
+    "plan_key": "premium",
+    "plan_name": "Premium",
+    "price": 2999,
+    "start_date": "2026-05-13",
+    "end_date": "2026-06-12",
+    "sessions_included": 8,
+    "status": "active",
+    "days_remaining": 30,
+    "member_name": "Joey Mondragon"
+  },
+  "MS-F36BFDEF": {
+    "membership_id": "MS-F36BFDEF",
+    "member_id": "MBR-2D9A56F8",
+    "plan_key": "annual",
+    "plan_name": "Annual",
+    "price": 9999,
+    "start_date": "2026-05-13",
+    "end_date": "2027-05-13",
+    "sessions_included": 0,
+    "status": "active",
+    "days_remaining": 365,
+    "member_name": "Joey Mondragon"
+  },
+  "MS-0F5001EA": {
+    "membership_id": "MS-0F5001EA",
+    "member_id": "MBR-89C84803",
+    "plan_key": "annual",
+    "plan_name": "Annual",
+    "price": 9999,
+    "start_date": "2026-05-13",
+    "end_date": "2027-05-13",
+    "sessions_included": 0,
+    "status": "active",
+    "days_remaining": 30,
+    "member_name": "Ryan Alas",
+    "duration_days": 365
+  },
+  "MS-2AE6DE54": {
+    "membership_id": "MS-2AE6DE54",
+    "member_id": "MBR-CC63D739",
+    "plan_key": "premium",
+    "plan_name": "Premium",
+    "price": 2999,
+    "start_date": "2026-05-16",
+    "end_date": "2026-06-15",
+    "sessions_included": 8,
+    "status": "active",
+    "days_remaining": 30
+  }
+}

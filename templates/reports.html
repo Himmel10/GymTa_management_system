@@ -1,0 +1,357 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block page_title %}Reports & Analytics{% endblock %}
+
+{% block content %}
+<div style="margin-bottom:24px">
+    <h2 class="section-title">Key Metrics</h2>
+    <div class="stats-grid" id="analyticsStats" style="margin-top:16px">
+        <div class="stat-card">
+            <div class="stat-icon amber"><i class="fa-solid fa-users"></i></div>
+            <div class="stat-value" id="statTotalMembers">0</div>
+            <div class="stat-label">Total Members</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon green"><i class="fa-solid fa-id-card"></i></div>
+            <div class="stat-value" id="statActiveMemberships">0</div>
+            <div class="stat-label">Active Memberships</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon blue"><i class="fa-solid fa-dumbbell"></i></div>
+            <div class="stat-value" id="statAvgDuration">0</div>
+            <div class="stat-label">Avg Session (min)</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon red"><i class="fa-solid fa-person-running"></i></div>
+            <div class="stat-value" id="statTrainers">0</div>
+            <div class="stat-label">Total Trainers</div>
+        </div>
+    </div>
+</div>
+
+<div class="two-col" style="gap:20px;margin-bottom:24px">
+    <!-- Membership Breakdown -->
+    <div>
+        <div class="section-header">
+            <h2 class="section-title">Membership Breakdown</h2>
+        </div>
+        <div class="table-wrap">
+            <div id="membershipBreakdownChart" style="height:250px;background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;display:flex;align-items:flex-end;gap:8px;justify-content:center">
+                <div style="text-align:center;color:var(--text-muted)">Loading...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Session Status -->
+    <div>
+        <div class="section-header">
+            <h2 class="section-title">Session Status</h2>
+        </div>
+        <div class="table-wrap">
+            <div id="sessionStatusChart" style="height:250px;background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;display:flex;align-items:flex-end;gap:8px;justify-content:center">
+                <div style="text-align:center;color:var(--text-muted)">Loading...</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="two-col" style="gap:20px;margin-bottom:24px">
+    <!-- Revenue by Plan -->
+    <div>
+        <div class="section-header">
+            <h2 class="section-title">Revenue by Plan</h2>
+        </div>
+        <div class="table-wrap" style="max-width:350px">
+            <canvas id="revenueByPlanChart" style="height:280px;max-width:350px"></canvas>
+        </div>
+    </div>
+
+    <!-- Trainer Performance -->
+    <div>
+        <div class="section-header">
+            <h2 class="section-title">Trainer Performance (Sessions)</h2>
+        </div>
+        <div class="table-wrap" style="max-width:350px">
+            <canvas id="trainerPerformanceChart" style="height:280px;max-width:350px"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Attendance Trends (Last 30 Days) -->
+<div style="margin-bottom:24px">
+    <div class="section-header">
+        <h2 class="section-title">Attendance Trends (Last 30 Days)</h2>
+    </div>
+    <div class="table-wrap">
+        <div id="attendanceTrendsChart" style="height:200px;background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;overflow-x:auto">
+            <div style="display:flex;align-items:flex-end;gap:4px;height:100%;min-width:600px">
+                <div style="text-align:center;color:var(--text-muted);flex:1">Loading...</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Peak Hours -->
+<div>
+    <div class="section-header">
+        <h2 class="section-title">Peak Hours</h2>
+    </div>
+    <div class="table-wrap">
+        <div id="peakHoursChart" style="height:180px;background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;display:flex;align-items:flex-end;gap:2px;justify-content:space-between;overflow-x:auto">
+            <div style="text-align:center;color:var(--text-muted);flex:1">Loading...</div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let revenueChartInstance = null;
+let trainerChartInstance = null;
+
+async function loadAnalytics() {
+    try {
+        const data = await apiGet('/api/analytics');
+        const stats = data.total_stats;
+        
+        // Update key metrics
+        document.getElementById('statTotalMembers').textContent = stats.total_members;
+        document.getElementById('statActiveMemberships').textContent = stats.active_memberships;
+        document.getElementById('statAvgDuration').textContent = data.average_session_duration;
+        document.getElementById('statTrainers').textContent = Object.keys(data.trainer_performance).length;
+        
+        // Membership breakdown chart
+        renderMembershipBreakdown(data.membership_breakdown);
+        
+        // Session status chart
+        renderSessionStatus(data.session_status);
+        
+        // Revenue by plan (pie chart)
+        renderRevenueByPlan(data.revenue_by_plan);
+        
+        // Trainer performance (pie chart)
+        renderTrainerPerformance(data.trainer_performance);
+        
+        // Attendance trends
+        renderAttendanceTrends(data.attendance_trends);
+        
+        // Peak hours
+        renderPeakHours(data.peak_hours);
+    } catch(e) {
+        console.error('Failed to load analytics:', e);
+        showToast('Failed to load analytics', 'error');
+    }
+}
+
+function renderMembershipBreakdown(data) {
+    const container = document.getElementById('membershipBreakdownChart');
+    if (Object.keys(data).length === 0) {
+        container.innerHTML = '<div style="color:var(--text-muted)">No membership data</div>';
+        return;
+    }
+    
+    const maxValue = Math.max(...Object.values(data));
+    const colors = ['var(--accent)', 'var(--green)', 'var(--blue)', 'var(--red)'];
+    const entries = Object.entries(data);
+    
+    container.innerHTML = entries.map(([plan, count], i) => {
+        const height = (count / maxValue) * 180;
+        return `
+            <div style="text-align:center;flex:1">
+                <div style="height:${height}px;background:${colors[i % colors.length]};border-radius:4px 4px 0 0;margin-bottom:8px"></div>
+                <div style="font-size:11px;color:var(--text-muted);white-space:nowrap">${plan}</div>
+                <div style="font-weight:700;font-size:13px;color:var(--text-primary)">${count}</div>
+            </div>
+        `;
+    }).join('');
+}
+
+function renderSessionStatus(data) {
+    const container = document.getElementById('sessionStatusChart');
+    if (Object.keys(data).length === 0) {
+        container.innerHTML = '<div style="color:var(--text-muted)">No session data</div>';
+        return;
+    }
+    
+    const maxValue = Math.max(...Object.values(data));
+    const statusColors = {
+        'scheduled': 'var(--blue)',
+        'completed': 'var(--green)',
+        'cancelled': 'var(--red)'
+    };
+    
+    container.innerHTML = Object.entries(data).map(([status, count]) => {
+        const height = (count / maxValue) * 180;
+        return `
+            <div style="text-align:center;flex:1">
+                <div style="height:${height}px;background:${statusColors[status] || 'var(--accent)'};border-radius:4px 4px 0 0;margin-bottom:8px"></div>
+                <div style="font-size:11px;color:var(--text-muted);text-transform:capitalize">${status}</div>
+                <div style="font-weight:700;font-size:13px;color:var(--text-primary)">${count}</div>
+            </div>
+        `;
+    }).join('');
+}
+
+function renderRevenueByPlan(data) {
+    if (Object.keys(data).length === 0) {
+        document.getElementById('revenueByPlanChart').parentElement.innerHTML = '<div style="color:var(--text-muted);padding:20px;text-align:center">No revenue data</div>';
+        return;
+    }
+    
+    const ctx = document.getElementById('revenueByPlanChart').getContext('2d');
+    const labels = Object.keys(data);
+    const values = Object.values(data);
+    const colors = ['#F5A623', '#7ED321', '#4A90E2', '#E94B3C'];
+    
+    // Destroy previous chart if it exists
+    if (revenueChartInstance) {
+        revenueChartInstance.destroy();
+    }
+    
+    revenueChartInstance = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: labels.map(l => l.charAt(0).toUpperCase() + l.slice(1)),
+            datasets: [{
+                data: values,
+                backgroundColor: colors.slice(0, labels.length),
+                borderColor: 'var(--bg-surface)',
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        color: '#ffffff',
+                        font: { size: 11 },
+                        padding: 10,
+                        boxWidth: 12
+                    }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                            const percentage = ((context.parsed / total) * 100).toFixed(1);
+                            return `₱${context.parsed.toLocaleString()} (${percentage}%)`;
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+
+function renderTrainerPerformance(data) {
+    if (Object.keys(data).length === 0) {
+        document.getElementById('trainerPerformanceChart').parentElement.innerHTML = '<div style="color:var(--text-muted);padding:20px;text-align:center">No trainer data</div>';
+        return;
+    }
+    
+    const ctx = document.getElementById('trainerPerformanceChart').getContext('2d');
+    const entries = Object.entries(data).sort((a, b) => b[1] - a[1]);
+    const labels = entries.map(e => e[0]);
+    const values = entries.map(e => e[1]);
+    const colors = ['#7ED321', '#4A90E2', '#F5A623', '#E94B3C', '#BD10E0', '#50E3C2'];
+    
+    // Destroy previous chart if it exists
+    if (trainerChartInstance) {
+        trainerChartInstance.destroy();
+    }
+    
+    trainerChartInstance = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: labels,
+            datasets: [{
+                data: values,
+                backgroundColor: colors.slice(0, labels.length),
+                borderColor: 'var(--bg-surface)',
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        color: '#ffffff',
+                        font: { size: 11 },
+                        padding: 10,
+                        boxWidth: 12
+                    }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                            const percentage = ((context.parsed / total) * 100).toFixed(1);
+                            return `${context.parsed} sessions (${percentage}%)`;
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+
+function renderAttendanceTrends(data) {
+    const container = document.getElementById('attendanceTrendsChart').querySelector('div');
+    if (data.length === 0) {
+        container.innerHTML = '<div style="color:var(--text-muted);width:100%;text-align:center">No attendance data</div>';
+        return;
+    }
+    
+    const maxValue = Math.max(...data.map(([_, v]) => v));
+    
+    container.innerHTML = data.map(([date, count]) => {
+        const height = (count / maxValue) * 140;
+        const displayDate = new Date(date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        return `
+            <div style="text-align:center;flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
+                <div style="height:${height}px;width:100%;background:var(--accent);border-radius:4px 4px 0 0;opacity:0.8"></div>
+                <div style="font-size:10px;color:var(--text-muted);white-space:nowrap">${displayDate}</div>
+            </div>
+        `;
+    }).join('');
+}
+
+function renderPeakHours(data) {
+    const container = document.getElementById('peakHoursChart');
+    if (Object.keys(data).length === 0) {
+        container.innerHTML = '<div style="color:var(--text-muted)">No hourly data</div>';
+        return;
+    }
+    
+    const maxValue = Math.max(...Object.values(data));
+    const hours = Array.from({length: 24}, (_, i) => `${String(i).padStart(2, '0')}:00`);
+    
+    container.innerHTML = hours.map((hour, i) => {
+        const hourStr = String(i).padStart(2, '0');
+        const count = data[hourStr] || 0;
+        const height = count > 0 ? (count / maxValue) * 140 : 0;
+        const opacity = count > 0 ? 1 : 0.1;
+        
+        return `
+            <div style="text-align:center;flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:20px">
+                <div style="height:${height}px;width:100%;background:var(--green);border-radius:2px;opacity:${opacity}"></div>
+                <div style="font-size:9px;color:var(--text-muted)">${hourStr}</div>
+            </div>
+        `;
+    }).join('');
+}
+
+// Load analytics on page load
+loadAnalytics();
+
+// Auto-refresh every 30 seconds
+setInterval(loadAnalytics, 30000);
+</script>
+{% endblock %}

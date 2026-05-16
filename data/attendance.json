@@ -1,0 +1,87 @@
+{
+  "ATT-270FE3E2": {
+    "attendance_id": "ATT-270FE3E2",
+    "member_id": "MBR-2D9A56F8",
+    "check_in_time": "2026-05-13T16:19:34.483011",
+    "check_out_time": "2026-05-13T16:21:38.045666",
+    "duration_minutes": 2,
+    "notes": "Afternoon",
+    "member_name": "Joey Mondragon",
+    "photo_url": "/static/uploads/e3512c96161e4f9880bef2d83e905cbc_joey.jpg"
+  },
+  "ATT-97B14239": {
+    "attendance_id": "ATT-97B14239",
+    "member_id": "MBR-F1BCDBDF",
+    "check_in_time": "2026-05-13T16:19:51.416662",
+    "check_out_time": "2026-05-13T16:21:15.999914",
+    "duration_minutes": 1,
+    "notes": "Legday",
+    "member_name": "MJ Ruayana",
+    "photo_url": "/static/uploads/1e0b31cecc0b4af086a3bc59637f49a0_mj.jpg"
+  },
+  "ATT-0FB1CB27": {
+    "attendance_id": "ATT-0FB1CB27",
+    "member_id": "MBR-89C84803",
+    "check_in_time": "2026-05-13T16:23:51.782186",
+    "check_out_time": "2026-05-13T16:27:11.389424",
+    "duration_minutes": 3,
+    "notes": "Biceps",
+    "member_name": "Ryan Alas",
+    "photo_url": "/static/uploads/3363a19b85994a3db323410f9deba254_ryan.jpg"
+  },
+  "ATT-140E1139": {
+    "attendance_id": "ATT-140E1139",
+    "member_id": "WI-WI-3FB4293A",
+    "check_in_time": "2026-05-15T16:15:00.175301",
+    "check_out_time": "2026-05-15T16:24:44.185472",
+    "duration_minutes": 9,
+    "notes": "Day Pass (Afternoon: 1 PM - 6 PM) - \u20b160 | dfdfd",
+    "member_name": "John Dave Olidan",
+    "is_walkin": true,
+    "visitor_phone": "09453678963",
+    "session_type": "afternoon",
+    "session_price": 60,
+    "session_hours": "1 PM - 6 PM",
+    "photo_url": ""
+  },
+  "ATT-35AFE3C6": {
+    "attendance_id": "ATT-35AFE3C6",
+    "member_id": "MBR-89C84803",
+    "check_in_time": "2026-05-15T16:36:48.399099",
+    "check_out_time": "2026-05-15T23:28:45.944971",
+    "duration_minutes": 411,
+    "notes": "Afternoon sessions",
+    "member_name": "Ryan Alas",
+    "photo_url": "/static/uploads/3363a19b85994a3db323410f9deba254_ryan.jpg"
+  },
+  "ATT-30365709": {
+    "attendance_id": "ATT-30365709",
+    "member_id": "WI-WI-8AC00556",
+    "check_in_time": "2026-05-15T23:40:23.785185",
+    "check_out_time": "2026-05-15T23:46:18.144242",
+    "duration_minutes": 5,
+    "notes": "Day Pass (Night: 7 PM - 10 PM) - \u20b160 | Late Grind",
+    "member_name": "Arturo Corvera",
+    "is_walkin": true,
+    "visitor_phone": "09272678264",
+    "session_type": "night",
+    "session_price": 60,
+    "session_hours": "7 PM - 10 PM",
+    "photo_url": ""
+  },
+  "ATT-9ACB2A15": {
+    "attendance_id": "ATT-9ACB2A15",
+    "member_id": "WI-WI-08425AB8",
+    "check_in_time": "2026-05-15T23:51:53.728846",
+    "check_out_time": "2026-05-15T23:53:13.193777",
+    "duration_minutes": 1,
+    "notes": "Day Pass (Night: 7 PM - 10 PM) - \u20b160 | First time",
+    "member_name": "Jhon RIcky Mergullas",
+    "is_walkin": true,
+    "visitor_phone": "09282718271",
+    "session_type": "night",
+    "session_price": 60,
+    "session_hours": "7 PM - 10 PM",
+    "photo_url": ""
+  }
+}

@@ -1,0 +1,311 @@
+{% extends "base.html" %}
+{% block title %}Sessions{% endblock %}
+{% block page_title %}Trainer Sessions{% endblock %}
+
+{% block content %}
+<div class="toolbar">
+    <div class="search-wrap">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" class="search-input" id="sessionSearch" placeholder="Search sessions...">
+    </div>
+    <select class="form-control" id="filterStatus" style="width:160px" onchange="loadSessions()">
+        <option value="">All Statuses</option>
+        <option value="scheduled">Scheduled</option>
+        <option value="completed">Completed</option>
+        <option value="cancelled">Cancelled</option>
+    </select>
+    <button class="btn btn-primary" onclick="openModal('bookSessionModal')">
+        <i class="fa-solid fa-calendar-plus"></i> Book Session
+    </button>
+</div>
+
+<div class="table-wrap">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Date &amp; Time</th>
+                <th>Member</th>
+                <th>Trainer</th>
+                <th>Focus</th>
+                <th>Duration</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody id="sessionsTbody">
+            <tr><td colspan="7"><div class="empty-state" style="padding:40px"><i class="fa-solid fa-spinner fa-spin"></i><p>Loading...</p></div></td></tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- BOOK SESSION MODAL -->
+<div class="modal" id="bookSessionModal">
+    <div class="modal-header">
+        <h3 class="modal-title">Book Trainer Session</h3>
+        <button class="modal-close" onclick="closeModal('bookSessionModal')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+        <div class="form-grid">
+            <div class="form-group">
+                <label class="form-label">Member *</label>
+                <select class="form-control" id="sMemberId">
+                    <option value="">— Select Member —</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Trainer *</label>
+                <select class="form-control" id="sTrainerId">
+                    <option value="">— Select Trainer —</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Date *</label>
+                <input type="date" class="form-control" id="sDate">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Time *</label>
+                <input type="time" class="form-control" id="sTime">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Duration (minutes)</label>
+                <select class="form-control" id="sDuration">
+                    <option value="30">30 min</option>
+                    <option value="45">45 min</option>
+                    <option value="60" selected>60 min</option>
+                    <option value="90">90 min</option>
+                    <option value="120">120 min</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Focus Area</label>
+                <input type="text" class="form-control" id="sFocus" placeholder="e.g. Deadlift progression">
+            </div>
+            <div class="form-group full">
+                <label class="form-label">Notes</label>
+                <textarea class="form-control" id="sNotes" rows="2" placeholder="Any special instructions..."></textarea>
+            </div>
+        </div>
+        <div id="sessionCostPreview" style="margin-top:12px;display:none">
+            <div style="background:var(--accent-dim);border:1px solid rgba(245,166,35,.3);border-radius:var(--radius);padding:12px;display:flex;justify-content:space-between;align-items:center">
+                <span style="font-size:13px;color:var(--text-secondary)">Estimated Session Cost</span>
+                <span class="fw-700 text-accent font-display" style="font-size:20px" id="costDisplay">—</span>
+            </div>
+        </div>
+    </div>
+    <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeModal('bookSessionModal')">Cancel</button>
+        <button class="btn btn-primary" onclick="submitBookSession()"><i class="fa-solid fa-calendar-check"></i> Confirm Booking</button>
+    </div>
+</div>
+
+<!-- EDIT SESSION MODAL -->
+<div class="modal" id="editSessionModal">
+    <div class="modal-header">
+        <h3 class="modal-title">Edit Session</h3>
+        <button class="modal-close" onclick="closeModal('editSessionModal')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+        <div class="form-grid">
+            <div class="form-group">
+                <label class="form-label">Date *</label>
+                <input type="date" class="form-control" id="editSDate">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Time *</label>
+                <input type="time" class="form-control" id="editSTime">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Duration (minutes)</label>
+                <select class="form-control" id="editSDuration">
+                    <option value="30">30 min</option>
+                    <option value="45">45 min</option>
+                    <option value="60" selected>60 min</option>
+                    <option value="90">90 min</option>
+                    <option value="120">120 min</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Focus Area</label>
+                <input type="text" class="form-control" id="editSFocus" placeholder="e.g. Deadlift progression">
+            </div>
+            <div class="form-group full">
+                <label class="form-label">Notes</label>
+                <textarea class="form-control" id="editSNotes" rows="2" placeholder="Any special instructions..."></textarea>
+            </div>
+        </div>
+        <input type="hidden" id="editSessionId">
+    </div>
+    <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeModal('editSessionModal')">Cancel</button>
+        <button class="btn btn-primary" onclick="submitEditSession()"><i class="fa-solid fa-save"></i> Save Changes</button>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let trainersData = [];
+
+async function populateSelects() {
+    try {
+        const [members, trainers] = await Promise.all([apiGet('/api/members'), apiGet('/api/trainers')]);
+        trainersData = trainers;
+
+        const mSel = document.getElementById('sMemberId');
+        mSel.innerHTML = '<option value="">— Select Member —</option>' +
+            members.map(m => `<option value="${m.member_id}">${m.full_name}</option>`).join('');
+
+        const tSel = document.getElementById('sTrainerId');
+        tSel.innerHTML = '<option value="">— Select Trainer —</option>' +
+            trainers.map(t => `<option value="${t.trainer_id}" data-rate="${t.rate_per_hour}">${t.full_name} — ${t.specialization}</option>`).join('');
+
+        // Cost preview
+        [document.getElementById('sTrainerId'), document.getElementById('sDuration')].forEach(el => {
+            el.addEventListener('change', updateCostPreview);
+        });
+    } catch(e) {}
+
+    // Set default date to today
+    document.getElementById('sDate').value = new Date().toISOString().slice(0, 10);
+}
+
+function updateCostPreview() {
+    const tSel = document.getElementById('sTrainerId');
+    const dur = parseInt(document.getElementById('sDuration').value) || 60;
+    const selectedOpt = tSel.options[tSel.selectedIndex];
+    const rate = selectedOpt && selectedOpt.dataset.rate ? parseFloat(selectedOpt.dataset.rate) : null;
+    const preview = document.getElementById('sessionCostPreview');
+    if (rate) {
+        const cost = (rate / 60) * dur;
+        document.getElementById('costDisplay').textContent = formatCurrency(Math.round(cost));
+        preview.style.display = 'block';
+    } else {
+        preview.style.display = 'none';
+    }
+}
+
+async function loadSessions() {
+    try {
+        const sessions = await apiGet('/api/sessions');
+        const filter = document.getElementById('filterStatus').value;
+        const filtered = filter ? sessions.filter(s => s.status === filter) : sessions;
+        const tbody = document.getElementById('sessionsTbody');
+
+        if (filtered.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="7">${emptyStateHTML('fa-calendar-xmark', 'No sessions found')}</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = filtered.map(s => {
+            const isPast = new Date(s.session_date) < new Date(new Date().toDateString());
+            return `<tr class="session-row">
+                <td>
+                    <div class="fw-700 font-display" style="font-size:15px">${formatDate(s.session_date)}</div>
+                    <div style="font-size:12px;color:var(--text-muted)">${s.session_time}</div>
+                </td>
+                <td>${s.member_name}</td>
+                <td class="text-secondary">${s.trainer_name}</td>
+                <td style="font-size:12.5px">${s.focus || '<span class="text-muted">—</span>'}</td>
+                <td class="text-secondary">${s.duration_minutes} min</td>
+                <td>${badgeHTML(s.status)}</td>
+                <td>
+                    <div style="display:flex;gap:5px">
+                        ${s.status === 'scheduled' ? `
+                            <button class="btn btn-primary btn-sm" onclick="openEditSessionModal('${s.session_id}')" title="Edit"><i class="fa-solid fa-edit"></i></button>
+                            <button class="btn btn-success btn-sm" onclick="updateStatus('${s.session_id}','completed')" title="Mark Complete"><i class="fa-solid fa-check"></i></button>
+                            <button class="btn btn-danger btn-sm" onclick="updateStatus('${s.session_id}','cancelled')" title="Cancel"><i class="fa-solid fa-xmark"></i></button>
+                        ` : ''}
+                        <button class="btn btn-ghost btn-sm" onclick="deleteSession('${s.session_id}')" title="Delete"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                </td>
+            </tr>`;
+        }).join('');
+
+        bindSearch('sessionSearch', '.session-row');
+    } catch(e) { showToast('Failed to load sessions', 'error'); }
+}
+
+async function submitBookSession() {
+    const data = {
+        member_id:        document.getElementById('sMemberId').value,
+        trainer_id:       document.getElementById('sTrainerId').value,
+        session_date:     document.getElementById('sDate').value,
+        session_time:     document.getElementById('sTime').value,
+        duration_minutes: document.getElementById('sDuration').value,
+        focus:            document.getElementById('sFocus').value.trim(),
+        notes:            document.getElementById('sNotes').value.trim(),
+    };
+    if (!data.member_id || !data.trainer_id || !data.session_date || !data.session_time) {
+        showToast('Please fill in all required fields', 'error'); return;
+    }
+    try {
+        await apiPost('/api/sessions', data);
+        showToast('Session booked successfully', 'success');
+        closeModal('bookSessionModal');
+        ['sMemberId','sTrainerId','sFocus','sNotes'].forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; });
+        document.getElementById('sDate').value = new Date().toISOString().slice(0, 10);
+        document.getElementById('sDuration').value = '60';
+        document.getElementById('sessionCostPreview').style.display = 'none';
+        loadSessions();
+    } catch(e) { showToast(e.message, 'error'); }
+}
+
+async function updateStatus(sessionId, status) {
+    try {
+        await apiPut(`/api/sessions/${sessionId}/status`, { status });
+        showToast(`Session marked as ${status}`, 'success');
+        loadSessions();
+    } catch(e) { showToast(e.message, 'error'); }
+}
+
+async function deleteSession(sessionId) {
+    if (!confirm('Delete this session?')) return;
+    try {
+        await apiDelete(`/api/sessions/${sessionId}`);
+        showToast('Session deleted', 'info');
+        loadSessions();
+    } catch(e) { showToast(e.message, 'error'); }
+}
+
+async function openEditSessionModal(sessionId) {
+    try {
+        const sessions = await apiGet('/api/sessions');
+        const session = sessions.find(s => s.session_id === sessionId);
+        if (!session) {
+            showToast('Session not found', 'error');
+            return;
+        }
+        document.getElementById('editSessionId').value = sessionId;
+        document.getElementById('editSDate').value = session.session_date;
+        document.getElementById('editSTime').value = session.session_time;
+        document.getElementById('editSDuration').value = session.duration_minutes;
+        document.getElementById('editSFocus').value = session.focus;
+        document.getElementById('editSNotes').value = session.notes;
+        
+        openModal('editSessionModal');
+    } catch(e) {
+        showToast('Failed to load session', 'error');
+    }
+}
+
+async function submitEditSession() {
+    const sessionId = document.getElementById('editSessionId').value;
+    const data = {
+        session_date:     document.getElementById('editSDate').value,
+        session_time:     document.getElementById('editSTime').value,
+        duration_minutes: parseInt(document.getElementById('editSDuration').value),
+        focus:            document.getElementById('editSFocus').value.trim(),
+        notes:            document.getElementById('editSNotes').value.trim(),
+    };
+    try {
+        await apiPut(`/api/sessions/${sessionId}`, data);
+        showToast('Session updated successfully', 'success');
+        closeModal('editSessionModal');
+        loadSessions();
+    } catch(e) { showToast(e.message, 'error'); }
+}
+
+populateSelects();
+loadSessions();
+</script>
+{% endblock %}

@@ -1,0 +1,365 @@
+{% extends "base.html" %}
+{% block title %}Trainers{% endblock %}
+{% block page_title %}Trainers{% endblock %}
+
+{% block content %}
+<div class="toolbar">
+    <div class="search-wrap">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" class="search-input" id="trainerSearch" placeholder="Search trainers...">
+    </div>
+    <button class="btn btn-primary" onclick="openModal('addTrainerModal')">
+        <i class="fa-solid fa-user-plus"></i> Add Trainer
+    </button>
+</div>
+
+<div class="cards-grid" id="trainersGrid">
+    <div class="empty-state" style="grid-column:1/-1;padding:60px;background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-lg)">
+        <i class="fa-solid fa-spinner fa-spin"></i><p>Loading trainers...</p>
+    </div>
+</div>
+
+<!-- EDIT TRAINER MODAL -->
+<div class="modal" id="editTrainerModal">
+    <div class="modal-header">
+        <h3 class="modal-title">Edit Trainer</h3>
+        <button class="modal-close" onclick="closeModal('editTrainerModal')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+        <div class="form-group" style="margin-bottom:16px">
+            <label for="editTrainerPhotoFile" class="form-label">Profile Photo</label>
+            <div class="photo-preview-wrap">
+                <img class="photo-preview zoomable-image" id="editTrainerPhotoPreview" src="" alt="" onclick="this.src && openImageZoom(this.src)" onerror="this.style.display='none';" style="display:none;cursor:zoom-in">
+                <div style="flex:1">
+                    <input type="file" class="form-control" id="editTrainerPhotoFile" accept="image/*" name="photo">
+                    <div class="photo-hint" style="margin-top:4px">Upload a new photo (optional)</div>
+                </div>
+            </div>
+        </div>
+        <div class="form-grid">
+            <div class="form-group">
+                <label class="form-label">First Name *</label>
+                <input type="text" class="form-control" id="editTFirstName" placeholder="Marco">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Last Name *</label>
+                <input type="text" class="form-control" id="editTLastName" placeholder="Santos">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Email *</label>
+                <input type="email" class="form-control" id="editTEmail" placeholder="trainer@gym.com">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Phone *</label>
+                <input type="text" class="form-control" id="editTPhone" placeholder="09XXXXXXXXX">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Specialization *</label>
+                <select class="form-control" id="editTSpec">
+                    <option value="">— Select —</option>
+                    <option>Strength Training</option>
+                    <option>Cardio &amp; Endurance</option>
+                    <option>HIIT</option>
+                    <option>Yoga &amp; Flexibility</option>
+                    <option>Crossfit</option>
+                    <option>Bodybuilding</option>
+                    <option>Sports Performance</option>
+                    <option>Rehabilitation</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Rate / Hour (₱) *</label>
+                <input type="number" class="form-control" id="editTRate" placeholder="500" min="0">
+            </div>
+            <div class="form-group full">
+                <label class="form-label">Bio</label>
+                <textarea class="form-control" id="editTBio" rows="3" placeholder="Brief description of trainer background..."></textarea>
+            </div>
+        </div>
+        <input type="hidden" id="editTrainerId">
+    </div>
+    <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeModal('editTrainerModal')">Cancel</button>
+        <button class="btn btn-primary" onclick="submitEditTrainer()"><i class="fa-solid fa-save"></i> Save Changes</button>
+    </div>
+</div>
+
+<!-- ADD TRAINER MODAL -->
+<div class="modal" id="addTrainerModal">
+    <div class="modal-header">
+        <h3 class="modal-title">Add New Trainer</h3>
+        <button class="modal-close" onclick="closeModal('addTrainerModal')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+        <div class="form-group" style="margin-bottom:16px">
+            <label for="trainerPhotoFile" class="form-label">Profile Photo</label>
+            <div class="photo-preview-wrap">
+                <img class="photo-preview zoomable-image" id="trainerPhotoPreview" src="" alt="" onclick="this.src && openImageZoom(this.src)" onerror="this.style.display='none';" style="display:none;cursor:zoom-in">
+                <div style="flex:1">
+                    <input type="file" class="form-control" id="trainerPhotoFile" accept="image/*" name="photo">
+                    <div class="photo-hint" style="margin-top:4px">Upload a photo (PNG, JPG, GIF, WebP - max 5MB)</div>
+                </div>
+            </div>
+        </div>
+        <div class="form-grid">
+            <div class="form-group">
+                <label class="form-label">First Name *</label>
+                <input type="text" class="form-control" id="tFirstName" placeholder="Marco">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Last Name *</label>
+                <input type="text" class="form-control" id="tLastName" placeholder="Santos">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Email *</label>
+                <input type="email" class="form-control" id="tEmail" placeholder="trainer@gym.com">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Phone *</label>
+                <input type="text" class="form-control" id="tPhone" placeholder="09XXXXXXXXX">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Specialization *</label>
+                <select class="form-control" id="tSpec">
+                    <option value="">— Select —</option>
+                    <option>Strength Training</option>
+                    <option>Cardio &amp; Endurance</option>
+                    <option>HIIT</option>
+                    <option>Yoga &amp; Flexibility</option>
+                    <option>Crossfit</option>
+                    <option>Bodybuilding</option>
+                    <option>Sports Performance</option>
+                    <option>Rehabilitation</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Rate / Hour (₱) *</label>
+                <input type="number" class="form-control" id="tRate" placeholder="500" min="0">
+            </div>
+            <div class="form-group full">
+                <label class="form-label">Bio</label>
+                <textarea class="form-control" id="tBio" rows="3" placeholder="Brief description of trainer background..."></textarea>
+            </div>
+        </div>
+    </div>
+    <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeModal('addTrainerModal')">Cancel</button>
+        <button class="btn btn-primary" onclick="submitAddTrainer()"><i class="fa-solid fa-user-plus"></i> Add Trainer</button>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Photo preview
+const tPhotoInput = document.getElementById('trainerPhotoFile');
+const tPhotoPreview = document.getElementById('trainerPhotoPreview');
+tPhotoInput.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+            tPhotoPreview.style.display = 'block';
+            tPhotoPreview.src = event.target.result;
+        };
+        reader.readAsDataURL(file);
+    } else {
+        tPhotoPreview.style.display = 'none';
+    }
+});
+
+const SPEC_ICONS = {
+    'Strength Training':   'fa-dumbbell',
+    'Cardio & Endurance':  'fa-heart-pulse',
+    'HIIT':                'fa-bolt',
+    'Yoga & Flexibility':  'fa-spa',
+    'Crossfit':            'fa-fire',
+    'Bodybuilding':        'fa-trophy',
+    'Sports Performance':  'fa-medal',
+    'Rehabilitation':      'fa-kit-medical',
+};
+
+async function loadTrainers() {
+    try {
+        const trainers = await apiGet('/api/trainers');
+        const grid = document.getElementById('trainersGrid');
+        if (trainers.length === 0) {
+            grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;padding:60px;background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-lg)"><i class="fa-solid fa-person-running"></i><p>No trainers yet. Add one to get started.</p></div>`;
+            return;
+        }
+        grid.innerHTML = trainers.map(t => {
+            const icon = SPEC_ICONS[t.specialization] || 'fa-person-running';
+            return `<div class="profile-card trainer-card">
+                <div class="card-actions">
+                    <button class="btn btn-ghost btn-sm" onclick="openEditTrainerModal('${t.trainer_id}')"><i class="fa-solid fa-edit"></i></button>
+                    <button class="btn btn-danger btn-sm" onclick="deleteTrainer('${t.trainer_id}','${t.full_name}')"><i class="fa-solid fa-trash"></i></button>
+                </div>
+                <div class="profile-card-top">
+                    ${t.photo_url
+                        ? `<img class="profile-avatar zoomable-image" src="${t.photo_url}" alt="${t.full_name}" onclick="this.src && openImageZoom(this.src)" onerror="this.style.display='none';this.nextSibling.style.display='grid'">
+                           <div class="profile-avatar-placeholder" style="display:none"><i class="fa-solid fa-user"></i></div>`
+                        : `<div class="profile-avatar-placeholder"><i class="fa-solid fa-user"></i></div>`}
+                    <div>
+                        <div class="profile-name">${t.full_name}</div>
+                        <div class="profile-sub"><i class="fa-solid ${icon}" style="margin-right:5px;color:var(--accent)"></i>${t.specialization}</div>
+                        <div style="margin-top:6px"><span class="badge badge-active">₱${Number(t.rate_per_hour).toLocaleString()} / hr</span></div>
+                    </div>
+                </div>
+                <div class="profile-meta">
+                    <div class="profile-meta-row"><i class="fa-solid fa-envelope"></i>${t.email}</div>
+                    <div class="profile-meta-row"><i class="fa-solid fa-phone"></i>${t.phone}</div>
+                    ${t.bio ? `<div class="profile-meta-row" style="margin-top:4px;color:var(--text-muted);font-size:12px;font-style:italic">"${t.bio}"</div>` : ''}
+                    <div class="profile-meta-row" style="color:var(--text-muted);font-size:11px">
+                        <i class="fa-solid fa-calendar-plus"></i>Joined ${formatDate(t.created_at.slice(0,10))}
+                    </div>
+                </div>
+            </div>`;
+        }).join('');
+    } catch(e) { showToast('Failed to load trainers', 'error'); }
+}
+
+async function submitAddTrainer() {
+    const firstName = document.getElementById('tFirstName').value.trim();
+    const lastName = document.getElementById('tLastName').value.trim();
+    const email = document.getElementById('tEmail').value.trim();
+    const phone = document.getElementById('tPhone').value.trim();
+    const specialization = document.getElementById('tSpec').value;
+    const ratePerHour = document.getElementById('tRate').value;
+    
+    if (!firstName || !lastName || !email || !phone || !specialization || !ratePerHour) {
+        showToast('Please fill in all required fields', 'error'); 
+        return;
+    }
+    
+    try {
+        const formData = new FormData();
+        formData.append('first_name', firstName);
+        formData.append('last_name', lastName);
+        formData.append('email', email);
+        formData.append('phone', phone);
+        formData.append('specialization', specialization);
+        formData.append('rate_per_hour', ratePerHour);
+        formData.append('bio', document.getElementById('tBio').value.trim());
+        
+        const photoFile = document.getElementById('trainerPhotoFile').files[0];
+        if (photoFile) {
+            formData.append('photo', photoFile);
+        }
+        
+        const response = await fetch('/api/trainers', {
+            method: 'POST',
+            body: formData
+        });
+        
+        if (!response.ok) {
+            const error = await response.json();
+            throw new Error(error.error || 'Failed to add trainer');
+        }
+        
+        showToast(`${firstName} ${lastName} added as trainer`, 'success');
+        closeModal('addTrainerModal');
+        
+        // Reset
+        ['tFirstName','tLastName','tEmail','tPhone','tRate','tBio'].forEach(id => document.getElementById(id).value = '');
+        document.getElementById('tSpec').value = '';
+        document.getElementById('trainerPhotoFile').value = '';
+        tPhotoPreview.style.display = 'none';
+        loadTrainers();
+    } catch(e) { showToast(e.message, 'error'); }
+}
+
+async function openEditTrainerModal(trainerId) {
+    try {
+        const t = await apiGet(`/api/trainers/${trainerId}`);
+        document.getElementById('editTrainerId').value = trainerId;
+        document.getElementById('editTFirstName').value = t.first_name;
+        document.getElementById('editTLastName').value = t.last_name;
+        document.getElementById('editTEmail').value = t.email;
+        document.getElementById('editTPhone').value = t.phone;
+        document.getElementById('editTSpec').value = t.specialization;
+        document.getElementById('editTRate').value = t.rate_per_hour;
+        document.getElementById('editTBio').value = t.bio;
+        document.getElementById('editTrainerPhotoPreview').src = t.photo_url;
+        document.getElementById('editTrainerPhotoPreview').style.display = t.photo_url ? 'block' : 'none';
+        document.getElementById('editTrainerPhotoFile').value = '';
+        
+        openModal('editTrainerModal');
+    } catch(e) {
+        showToast('Failed to load trainer data', 'error');
+    }
+}
+
+async function submitEditTrainer() {
+    const trainerId = document.getElementById('editTrainerId').value;
+    const firstName = document.getElementById('editTFirstName').value.trim();
+    const lastName = document.getElementById('editTLastName').value.trim();
+    const email = document.getElementById('editTEmail').value.trim();
+    const phone = document.getElementById('editTPhone').value.trim();
+    const specialization = document.getElementById('editTSpec').value;
+    const ratePerHour = document.getElementById('editTRate').value;
+    
+    if (!firstName || !lastName || !email || !phone || !specialization || !ratePerHour) {
+        showToast('Please fill in all required fields', 'error');
+        return;
+    }
+    
+    try {
+        const formData = new FormData();
+        formData.append('first_name', firstName);
+        formData.append('last_name', lastName);
+        formData.append('email', email);
+        formData.append('phone', phone);
+        formData.append('specialization', specialization);
+        formData.append('rate_per_hour', ratePerHour);
+        formData.append('bio', document.getElementById('editTBio').value.trim());
+        
+        const photoFile = document.getElementById('editTrainerPhotoFile').files[0];
+        if (photoFile) {
+            formData.append('photo', photoFile);
+        }
+        
+        const response = await fetch(`/api/trainers/${trainerId}`, {
+            method: 'PUT',
+            body: formData
+        });
+        
+        if (!response.ok) {
+            const error = await response.json();
+            throw new Error(error.error || 'Failed to update trainer');
+        }
+        
+        showToast('Trainer updated successfully', 'success');
+        closeModal('editTrainerModal');
+        loadTrainers();
+    } catch(e) {
+        showToast(e.message, 'error');
+    }
+}
+
+// Photo preview for edit trainer
+const editTPhotoInput = document.getElementById('editTrainerPhotoFile');
+const editTPhotoPreview = document.getElementById('editTrainerPhotoPreview');
+editTPhotoInput.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+            editTPhotoPreview.style.display = 'block';
+            editTPhotoPreview.src = event.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+});
+
+async function deleteTrainer(id, name) {
+    if (!confirm(`Remove ${name} from the system?`)) return;
+    try {
+        await apiDelete(`/api/trainers/${id}`);
+        showToast(`${name} removed`, 'info');
+        loadTrainers();
+    } catch(e) { showToast(e.message, 'error'); }
+}
+
+loadTrainers();
+</script>
+{% endblock %}

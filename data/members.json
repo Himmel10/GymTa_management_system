@@ -1,0 +1,141 @@
+{
+  "MBR-F1BCDBDF": {
+    "member_id": "MBR-F1BCDBDF",
+    "first_name": "MJ",
+    "last_name": "Ruayana",
+    "full_name": "MJ Ruayana",
+    "email": "mjruayana@gmail.com",
+    "phone": "09151781712",
+    "age": "22",
+    "address": "Purok 2, San Pedro, Cantilan, SdS",
+    "photo_url": "/static/uploads/1e0b31cecc0b4af086a3bc59637f49a0_mj.jpg",
+    "emergency_contact": "Joey Mondragon - 09564623893",
+    "created_at": "2026-05-13T16:14:45.833059",
+    "active_membership": {
+      "membership_id": "MS-F73B3C65",
+      "member_id": "MBR-F1BCDBDF",
+      "plan_key": "standard",
+      "plan_name": "Standard",
+      "price": 1799,
+      "start_date": "2026-05-13",
+      "end_date": "2026-06-12",
+      "sessions_included": 4,
+      "status": "active",
+      "days_remaining": 30,
+      "member_name": "MJ Ruayana"
+    },
+    "memberships": [
+      {
+        "membership_id": "MS-F73B3C65",
+        "member_id": "MBR-F1BCDBDF",
+        "plan_key": "standard",
+        "plan_name": "Standard",
+        "price": 1799,
+        "start_date": "2026-05-13",
+        "end_date": "2026-06-12",
+        "sessions_included": 4,
+        "status": "active",
+        "days_remaining": 30,
+        "member_name": "MJ Ruayana"
+      }
+    ],
+    "attendance": []
+  },
+  "MBR-2D9A56F8": {
+    "member_id": "MBR-2D9A56F8",
+    "first_name": "Joey",
+    "last_name": "Mondragon",
+    "full_name": "Joey Mondragon",
+    "email": "joeymondragon90@gmail.com",
+    "phone": "09578329802",
+    "age": "16",
+    "address": "Purok-1, Ipil, Gigaquit, Surigao del Norte",
+    "photo_url": "/static/uploads/e3512c96161e4f9880bef2d83e905cbc_joey.jpg",
+    "emergency_contact": "Rhianne Arazan - 091234567890",
+    "created_at": "2026-05-13T16:15:21.167381",
+    "active_membership": {
+      "membership_id": "MS-5DA17E38",
+      "member_id": "MBR-2D9A56F8",
+      "plan_key": "premium",
+      "plan_name": "Premium",
+      "price": 2999,
+      "start_date": "2026-05-13",
+      "end_date": "2026-06-12",
+      "sessions_included": 8,
+      "status": "active",
+      "days_remaining": 30,
+      "member_name": "Joey Mondragon"
+    },
+    "memberships": [
+      {
+        "membership_id": "MS-5DA17E38",
+        "member_id": "MBR-2D9A56F8",
+        "plan_key": "premium",
+        "plan_name": "Premium",
+        "price": 2999,
+        "start_date": "2026-05-13",
+        "end_date": "2026-06-12",
+        "sessions_included": 8,
+        "status": "active",
+        "days_remaining": 30,
+        "member_name": "Joey Mondragon"
+      }
+    ],
+    "attendance": []
+  },
+  "MBR-89C84803": {
+    "member_id": "MBR-89C84803",
+    "first_name": "Ryan",
+    "last_name": "Alas",
+    "full_name": "Ryan Alas",
+    "email": "alas@nemsu.edu.ph",
+    "phone": "09123456789",
+    "age": "22",
+    "address": "Barobo, Surigao del Sur",
+    "photo_url": "/static/uploads/3363a19b85994a3db323410f9deba254_ryan.jpg",
+    "emergency_contact": "MJ - 09234548769",
+    "created_at": "2026-05-13T16:22:29.529985",
+    "active_membership": {
+      "membership_id": "MS-0F5001EA",
+      "member_id": "MBR-89C84803",
+      "plan_key": "annual",
+      "plan_name": "Annual",
+      "price": 9999,
+      "start_date": "2026-05-13",
+      "end_date": "2027-05-13",
+      "sessions_included": 0,
+      "status": "active",
+      "days_remaining": 30,
+      "member_name": "Ryan Alas",
+      "duration_days": 365
+    },
+    "memberships": [
+      {
+        "membership_id": "MS-0F5001EA",
+        "member_id": "MBR-89C84803",
+        "plan_key": "standard",
+        "plan_name": "Standard",
+        "price": 1799,
+        "start_date": "2026-05-13",
+        "end_date": "2026-06-12",
+        "sessions_included": 4,
+        "status": "active",
+        "days_remaining": 30
+      }
+    ],
+    "attendance": []
+  },
+  "MBR-CC63D739": {
+    "member_id": "MBR-CC63D739",
+    "first_name": "Jastine Mae",
+    "last_name": "Siega",
+    "full_name": "Jastine Mae Siega",
+    "email": "jastinemae@gmail.com",
+    "phone": "09641019508",
+    "age": "32",
+    "address": "Purok 6, Pag-antayan, Cantilan",
+    "photo_url": "/static/uploads/89603a88ea464361874c5cd68f18d7f9_lumpay.jpg",
+    "emergency_contact": "Alonica Lumpay - 09520017109",
+    "created_at": "2026-05-16T00:04:57.481867"
+  }
+}

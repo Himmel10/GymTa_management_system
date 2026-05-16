@@ -1,0 +1,473 @@
+{% extends "base.html" %}
+{% block title %}Members{% endblock %}
+{% block page_title %}Members{% endblock %}
+
+{% block content %}
+<div class="toolbar">
+    <div class="search-wrap">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" class="search-input" id="memberSearch" placeholder="Search members...">
+    </div>
+    <button class="btn btn-primary" onclick="openModal('addMemberModal')">
+        <i class="fa-solid fa-user-plus"></i> Register Member
+    </button>
+</div>
+
+<div class="table-wrap">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Member</th>
+                <th>Member ID</th>
+                <th>Contact</th>
+                <th>Plan</th>
+                <th>Expires</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody id="membersTbody">
+            <tr><td colspan="7"><div class="empty-state" style="padding:40px"><i class="fa-solid fa-users"></i><p>Loading members...</p></div></td></tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- ADD MEMBER MODAL -->
+<div class="modal" id="addMemberModal">
+    <div class="modal-header">
+        <h3 class="modal-title">Register New Member</h3>
+        <button class="modal-close" onclick="closeModal('addMemberModal')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+        <!-- Photo preview -->
+        <div class="form-group full" style="margin-bottom:16px">
+            <label for="memberPhotoFile" class="form-label">Profile Photo</label>
+            <div class="photo-preview-wrap">
+                <img class="photo-preview zoomable-image" id="memberPhotoPreview" src="" alt="" onclick="this.src && openImageZoom(this.src)" onerror="this.style.display='none';" style="display:none;cursor:zoom-in">
+                <div style="flex:1">
+                    <input type="file" class="form-control" id="memberPhotoFile" accept="image/*" name="photo">
+                    <div class="photo-hint" style="margin-top:4px">Upload a photo (PNG, JPG, GIF, WebP - max 5MB)</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-grid">
+            <div class="form-group">
+                <label class="form-label">First Name *</label>
+                <input type="text" class="form-control" id="mFirstName" placeholder="Juan">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Last Name *</label>
+                <input type="text" class="form-control" id="mLastName" placeholder="dela Cruz">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Email *</label>
+                <input type="email" class="form-control" id="mEmail" placeholder="juan@email.com">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Phone *</label>
+                <input type="text" class="form-control" id="mPhone" placeholder="09XXXXXXXXX">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Age</label>
+                <input type="number" class="form-control" id="mAge" placeholder="25" min="1" max="120">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Address</label>
+                <input type="text" class="form-control" id="mAddress" placeholder="123 Main St, City">
+            </div>
+            <div class="form-group full">
+                <label class="form-label">Emergency Contact</label>
+                <input type="text" class="form-control" id="mEmergency" placeholder="Name — 09XXXXXXXXX">
+            </div>
+        </div>
+
+        <hr class="divider">
+        <div class="form-group">
+            <label class="form-label">Membership Plan</label>
+            <div class="plans-grid" id="plansGrid">
+                <div class="plan-option selected" data-plan="basic">
+                    <div class="plan-option-name">Basic</div>
+                    <div class="plan-option-price">₱999/mo</div>
+                    <div class="plan-option-detail">Gym access only</div>
+                </div>
+                <div class="plan-option" data-plan="standard">
+                    <div class="plan-option-name">Standard</div>
+                    <div class="plan-option-price">₱1,799/mo</div>
+                    <div class="plan-option-detail">+ 4 trainer sessions</div>
+                </div>
+                <div class="plan-option" data-plan="premium">
+                    <div class="plan-option-name">Premium</div>
+                    <div class="plan-option-price">₱2,999/mo</div>
+                    <div class="plan-option-detail">+ 8 trainer sessions</div>
+                </div>
+                <div class="plan-option" data-plan="annual">
+                    <div class="plan-option-name">Annual</div>
+                    <div class="plan-option-price">₱9,999/yr</div>
+                    <div class="plan-option-detail">Best value</div>
+                </div>
+            </div>
+            <input type="hidden" id="mPlanKey" value="basic">
+        </div>
+    </div>
+    <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeModal('addMemberModal')">Cancel</button>
+        <button class="btn btn-primary" onclick="submitAddMember()"><i class="fa-solid fa-user-plus"></i> Register</button>
+    </div>
+</div>
+
+<!-- EDIT MEMBER MODAL -->
+<div class="modal" id="editMemberModal">
+    <div class="modal-header">
+        <h3 class="modal-title">Edit Member</h3>
+        <button class="modal-close" onclick="closeModal('editMemberModal')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+        <div class="form-group full" style="margin-bottom:16px">
+            <label for="editMemberPhotoFile" class="form-label">Profile Photo</label>
+            <div class="photo-preview-wrap">
+                <img class="photo-preview zoomable-image" id="editMemberPhotoPreview" src="" alt="" onclick="this.src && openImageZoom(this.src)" onerror="this.style.display='none';" style="display:none;cursor:zoom-in">
+                <div style="flex:1">
+                    <input type="file" class="form-control" id="editMemberPhotoFile" accept="image/*" name="photo">
+                    <div class="photo-hint" style="margin-top:4px">Upload a new photo (optional)</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-grid">
+            <div class="form-group">
+                <label class="form-label">First Name *</label>
+                <input type="text" class="form-control" id="editMFirstName" placeholder="Juan">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Last Name *</label>
+                <input type="text" class="form-control" id="editMLastName" placeholder="dela Cruz">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Email *</label>
+                <input type="email" class="form-control" id="editMEmail" placeholder="juan@email.com">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Phone *</label>
+                <input type="text" class="form-control" id="editMPhone" placeholder="09XXXXXXXXX">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Age</label>
+                <input type="number" class="form-control" id="editMAge" placeholder="25" min="1" max="120">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Address</label>
+                <input type="text" class="form-control" id="editMAddress" placeholder="123 Main St, City">
+            </div>
+            <div class="form-group full">
+                <label class="form-label">Emergency Contact</label>
+                <input type="text" class="form-control" id="editMEmergency" placeholder="Name — 09XXXXXXXXX">
+            </div>
+        </div>
+        <input type="hidden" id="editMemberId">
+    </div>
+    <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeModal('editMemberModal')">Cancel</button>
+        <button class="btn btn-primary" onclick="submitEditMember()"><i class="fa-solid fa-save"></i> Save Changes</button>
+    </div>
+</div>
+
+<!-- MEMBER DETAIL MODAL -->
+<div class="modal" id="memberDetailModal" style="width:560px">
+    <div class="modal-header">
+        <h3 class="modal-title">Member Profile</h3>
+        <button class="modal-close" onclick="closeModal('memberDetailModal')"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body" id="memberDetailBody">
+        <div class="empty-state"><i class="fa-solid fa-spinner fa-spin"></i><p>Loading...</p></div>
+    </div>
+    <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeModal('memberDetailModal')">Close</button>
+        <button class="btn btn-primary" id="editMemberBtn" onclick="openEditMember()"><i class="fa-solid fa-edit"></i> Edit</button>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let selectedPlan = 'basic';
+
+// Plan picker
+document.querySelectorAll('.plan-option').forEach(opt => {
+    opt.addEventListener('click', () => {
+        document.querySelectorAll('.plan-option').forEach(o => o.classList.remove('selected'));
+        opt.classList.add('selected');
+        selectedPlan = opt.dataset.plan;
+        document.getElementById('mPlanKey').value = selectedPlan;
+    });
+});
+
+// Photo preview
+const photoInput = document.getElementById('memberPhotoFile');
+const photoPreview = document.getElementById('memberPhotoPreview');
+photoInput.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+            photoPreview.style.display = 'block';
+            photoPreview.src = event.target.result;
+        };
+        reader.readAsDataURL(file);
+    } else {
+        photoPreview.style.display = 'none';
+    }
+});
+
+async function loadMembers() {
+    try {
+        const members = await apiGet('/api/members');
+        const tbody = document.getElementById('membersTbody');
+        if (members.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="7">${emptyStateHTML('fa-users', 'No members yet. Register one to get started.')}</td></tr>`;
+            return;
+        }
+        tbody.innerHTML = members.map(m => {
+            const ms = m.active_membership;
+            const plan = ms ? `<span class="badge badge-${ms.plan_key}">${ms.plan_name}</span>` : '<span class="text-muted">—</span>';
+            const exp = ms ? formatDate(ms.end_date) : '—';
+            const status = ms ? badgeHTML(ms.status) : badgeHTML('no plan', 'badge-expired');
+            return `<tr class="member-row">
+                <td><div class="member-cell">${avatarHTML(m.photo_url, m.full_name)}<div>
+                    <div class="fw-700">${m.full_name}</div>
+                    <div style="font-size:11.5px;color:var(--text-muted)">${m.email}</div>
+                </div></div></td>
+                <td><code style="font-size:11.5px;color:var(--text-muted)">${m.member_id}</code></td>
+                <td class="text-secondary">${m.phone}</td>
+                <td>${plan}</td>
+                <td class="text-secondary">${exp}</td>
+                <td>${status}</td>
+                <td>
+                    <div style="display:flex;gap:6px">
+                        <button class="btn btn-ghost btn-sm" onclick="viewMember('${m.member_id}')"><i class="fa-solid fa-eye"></i></button>
+                        <button class="btn btn-ghost btn-sm" onclick="openEditMemberModal('${m.member_id}')"><i class="fa-solid fa-edit"></i></button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteMember('${m.member_id}', '${m.full_name}')"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                </td>
+            </tr>`;
+        }).join('');
+
+        bindSearch('memberSearch', '.member-row');
+    } catch(e) { showToast('Failed to load members', 'error'); }
+}
+
+async function submitAddMember() {
+    const firstName = document.getElementById('mFirstName').value.trim();
+    const lastName = document.getElementById('mLastName').value.trim();
+    const email = document.getElementById('mEmail').value.trim();
+    const phone = document.getElementById('mPhone').value.trim();
+    
+    if (!firstName || !lastName || !email || !phone) {
+        showToast('Please fill in all required fields', 'error'); 
+        return;
+    }
+    
+    try {
+        const formData = new FormData();
+        formData.append('first_name', firstName);
+        formData.append('last_name', lastName);
+        formData.append('email', email);
+        formData.append('phone', phone);
+        formData.append('age', document.getElementById('mAge').value.trim());
+        formData.append('address', document.getElementById('mAddress').value.trim());
+        formData.append('emergency_contact', document.getElementById('mEmergency').value.trim());
+        formData.append('plan_key', selectedPlan);
+        
+        const photoFile = document.getElementById('memberPhotoFile').files[0];
+        if (photoFile) {
+            formData.append('photo', photoFile);
+        }
+        
+        const response = await fetch('/api/members', {
+            method: 'POST',
+            body: formData
+        });
+        
+        if (!response.ok) {
+            const error = await response.json();
+            throw new Error(error.error || 'Failed to register member');
+        }
+        
+        showToast(`${firstName} ${lastName} registered!`, 'success');
+        closeModal('addMemberModal');
+        
+        // Reset
+        ['mFirstName','mLastName','mEmail','mPhone','mAge','mAddress','mEmergency'].forEach(id => document.getElementById(id).value = '');
+        document.getElementById('memberPhotoFile').value = '';
+        photoPreview.style.display = 'none';
+        document.querySelectorAll('.plan-option').forEach(o => o.classList.remove('selected'));
+        document.querySelector('[data-plan="basic"]').classList.add('selected');
+        selectedPlan = 'basic';
+        loadMembers();
+    } catch(e) { showToast(e.message, 'error'); }
+}
+
+async function viewMember(memberId) {
+    currentViewingMemberId = memberId;
+    openModal('memberDetailModal');
+    const body = document.getElementById('memberDetailBody');
+    try {
+        const m = await apiGet(`/api/members/${memberId}`);
+        const ms = m.memberships[0];
+        const recentAtt = m.attendance.slice(0, 5);
+        body.innerHTML = `
+            <div style="display:flex;gap:16px;align-items:flex-start;margin-bottom:18px">
+                ${avatarHTML(m.photo_url, m.full_name, 'lg')}
+                <div>
+                    <div style="font-family:var(--font-display);font-size:22px;font-weight:800">${m.full_name}</div>
+                    <div style="color:var(--text-muted);font-size:12px">${m.member_id}</div>
+                    <div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap">
+                        <span style="font-size:12.5px;color:var(--text-secondary)"><i class="fa-solid fa-envelope" style="margin-right:4px;color:var(--text-muted)"></i>${m.email}</span>
+                        <span style="font-size:12.5px;color:var(--text-secondary)"><i class="fa-solid fa-phone" style="margin-right:4px;color:var(--text-muted)"></i>${m.phone}</span>
+                    </div>
+                    ${m.age ? `<div style="font-size:12px;color:var(--text-secondary);margin-top:4px"><i class="fa-solid fa-cake-candles" style="margin-right:4px;color:var(--text-muted)"></i>${m.age} years old</div>` : ''}
+                    ${m.address ? `<div style="font-size:12px;color:var(--text-secondary);margin-top:2px"><i class="fa-solid fa-map-pin" style="margin-right:4px;color:var(--text-muted)"></i>${m.address}</div>` : ''}
+                    ${m.emergency_contact ? `<div style="font-size:12px;color:var(--text-muted);margin-top:4px"><i class="fa-solid fa-triangle-exclamation" style="margin-right:4px"></i>Emergency: ${m.emergency_contact}</div>` : ''}
+                </div>
+            </div>
+            <hr class="divider">
+            <div style="margin-bottom:14px">
+                <div class="section-title" style="font-size:14px;margin-bottom:10px">Active Membership</div>
+                ${ms ? `
+                <div style="background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--radius);padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                    <div><div class="text-muted" style="font-size:11px;text-transform:uppercase;letter-spacing:.5px">Plan</div><div class="fw-700">${ms.plan_name}</div></div>
+                    <div><div class="text-muted" style="font-size:11px;text-transform:uppercase;letter-spacing:.5px">Status</div>${badgeHTML(ms.status)}</div>
+                    <div><div class="text-muted" style="font-size:11px;text-transform:uppercase;letter-spacing:.5px">Start</div><div>${formatDate(ms.start_date)}</div></div>
+                    <div><div class="text-muted" style="font-size:11px;text-transform:uppercase;letter-spacing:.5px">Expires</div><div>${formatDate(ms.end_date)} <span class="text-accent">(${ms.days_remaining}d left)</span></div></div>
+                </div>` : `<div class="text-muted">No active membership.</div>`}
+            </div>
+            <div>
+                <div class="section-title" style="font-size:14px;margin-bottom:10px">Recent Attendance</div>
+                ${recentAtt.length === 0 ? `<div class="text-muted">No attendance records.</div>` :
+                    `<table class="data-table" style="border:1px solid var(--border);border-radius:var(--radius);overflow:hidden">
+                        <thead><tr><th>Check-in</th><th>Check-out</th><th>Duration</th></tr></thead>
+                        <tbody>${recentAtt.map(a => `<tr>
+                            <td>${formatDateTime(a.check_in_time)}</td>
+                            <td>${a.check_out_time ? formatDateTime(a.check_out_time) : '<span class="badge badge-active">Inside</span>'}</td>
+                            <td>${a.duration_minutes != null ? a.duration_minutes + 'm' : '—'}</td>
+                        </tr>`).join('')}</tbody>
+                    </table>`}
+            </div>`;
+    } catch(e) {
+        body.innerHTML = `<div class="empty-state"><i class="fa-solid fa-triangle-exclamation"></i><p>Failed to load member</p></div>`;
+    }
+}
+
+async function deleteMember(memberId, name) {
+    if (!confirm(`Delete ${name}? This cannot be undone.`)) return;
+    try {
+        await apiDelete(`/api/members/${memberId}`);
+        showToast(`${name} removed`, 'info');
+        loadMembers();
+    } catch(e) { showToast(e.message, 'error'); }
+}
+
+let currentViewingMemberId = null;
+
+function openEditMember() {
+    if (!currentViewingMemberId) {
+        showToast('Error: Member ID not found', 'error');
+        return;
+    }
+    openEditMemberModal(currentViewingMemberId);
+}
+
+async function openEditMemberModal(memberId) {
+    try {
+        const m = await apiGet(`/api/members/${memberId}`);
+        document.getElementById('editMemberId').value = memberId;
+        document.getElementById('editMFirstName').value = m.first_name;
+        document.getElementById('editMLastName').value = m.last_name;
+        document.getElementById('editMEmail').value = m.email;
+        document.getElementById('editMPhone').value = m.phone;
+        document.getElementById('editMAge').value = m.age;
+        document.getElementById('editMAddress').value = m.address;
+        document.getElementById('editMEmergency').value = m.emergency_contact;
+        document.getElementById('editMemberPhotoPreview').src = m.photo_url;
+        document.getElementById('editMemberPhotoPreview').style.display = m.photo_url ? 'block' : 'none';
+        document.getElementById('editMemberPhotoFile').value = '';
+        
+        closeModal('memberDetailModal');
+        openModal('editMemberModal');
+    } catch(e) {
+        showToast('Failed to load member data', 'error');
+    }
+}
+
+async function submitEditMember() {
+    const memberId = document.getElementById('editMemberId').value;
+    const firstName = document.getElementById('editMFirstName').value.trim();
+    const lastName = document.getElementById('editMLastName').value.trim();
+    const email = document.getElementById('editMEmail').value.trim();
+    const phone = document.getElementById('editMPhone').value.trim();
+    
+    if (!firstName || !lastName || !email || !phone) {
+        showToast('Please fill in all required fields', 'error');
+        return;
+    }
+    
+    try {
+        const formData = new FormData();
+        formData.append('first_name', firstName);
+        formData.append('last_name', lastName);
+        formData.append('email', email);
+        formData.append('phone', phone);
+        formData.append('age', document.getElementById('editMAge').value.trim());
+        formData.append('address', document.getElementById('editMAddress').value.trim());
+        formData.append('emergency_contact', document.getElementById('editMEmergency').value.trim());
+        
+        const photoFile = document.getElementById('editMemberPhotoFile').files[0];
+        if (photoFile) {
+            formData.append('photo', photoFile);
+        }
+        
+        const response = await fetch(`/api/members/${memberId}`, {
+            method: 'PUT',
+            body: formData
+        });
+        
+        if (!response.ok) {
+            const error = await response.json();
+            throw new Error(error.error || 'Failed to update member');
+        }
+        
+        showToast('Member updated successfully', 'success');
+        closeModal('editMemberModal');
+        loadMembers();
+    } catch(e) {
+        showToast(e.message, 'error');
+    }
+}
+
+// Photo preview for edit member
+const editPhotoInput = document.getElementById('editMemberPhotoFile');
+const editPhotoPreview = document.getElementById('editMemberPhotoPreview');
+editPhotoInput.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+            editPhotoPreview.style.display = 'block';
+            editPhotoPreview.src = event.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+});
+
+async function deleteMember(memberId, name) {
+    if (!confirm(`Delete ${name}? This cannot be undone.`)) return;
+    try {
+        await apiDelete(`/api/members/${memberId}`);
+        showToast(`${name} removed`, 'info');
+        loadMembers();
+    } catch(e) { showToast(e.message, 'error'); }
+}
+
+loadMembers();
+</script>
+{% endblock %}

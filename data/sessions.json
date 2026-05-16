@@ -1,0 +1,60 @@
+{
+  "SES-B9985254": {
+    "session_id": "SES-B9985254",
+    "member_id": "MBR-2D9A56F8",
+    "trainer_id": "TRN-3FE22E20",
+    "session_date": "2026-05-13",
+    "session_time": "16:21",
+    "duration_minutes": 60,
+    "focus": "Upperbody",
+    "status": "completed",
+    "notes": "Scatter",
+    "created_at": "2026-05-13T16:21:06.501408",
+    "member_name": "Joey Mondragon",
+    "trainer_name": "Rhianne Arazan"
+  },
+  "SES-1F1B333E": {
+    "session_id": "SES-1F1B333E",
+    "member_id": "MBR-89C84803",
+    "trainer_id": "TRN-19ECE8A7",
+    "session_date": "2026-05-13",
+    "session_time": "16:27",
+    "duration_minutes": 60,
+    "focus": "Legday",
+    "status": "completed",
+    "notes": "Pabagtak",
+    "created_at": "2026-05-13T16:26:38.288258",
+    "member_name": "Ryan Alas",
+    "trainer_name": "Zynur Orozco",
+    "price": 40,
+    "hours": "8 AM - 12 PM"
+  },
+  "SES-4BF6B6FD": {
+    "session_id": "SES-4BF6B6FD",
+    "member_id": "MBR-89C84803",
+    "trainer_id": "TRN-3FE22E20",
+    "session_date": "2026-05-15",
+    "session_time": "16:36",
+    "duration_minutes": 60,
+    "focus": "Triceps",
+    "status": "completed",
+    "notes": "",
+    "created_at": "2026-05-15T16:36:10.136127",
+    "member_name": "Ryan Alas",
+    "trainer_name": "Rhianne Arazan"
+  },
+  "SES-0D69581A": {
+    "session_id": "SES-0D69581A",
+    "member_id": "MBR-CC63D739",
+    "trainer_id": "TRN-E275F3E6",
+    "session_date": "2026-05-15",
+    "session_time": "00:05",
+    "duration_minutes": 30,
+    "focus": "Yoga",
+    "status": "completed",
+    "notes": "Yoga with Medation",
+    "created_at": "2026-05-16T00:06:36.730927",
+    "member_name": "Jastine Mae Siega",
+    "trainer_name": "Vincent Pacif Coca"
+  }
+}

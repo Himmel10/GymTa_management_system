@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}GymTa{% endblock %} — Gym Management</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <img src="{{ url_for('static', filename='images/gymta_logo.png') }}" alt="GymTa Logo" class="brand-logo" onclick="zoomLogo(event)" style="cursor: pointer;">
+            <div class="brand-text">
+                <span class="brand-name">GymTa</span>
+                <span class="brand-tagline">Gym Management</span>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="/" class="nav-item {% if request.path == '/' %}active{% endif %}">
+                <i class="fa-solid fa-chart-line"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="/members" class="nav-item {% if request.path == '/members' %}active{% endif %}">
+                <i class="fa-solid fa-users"></i>
+                <span>Members</span>
+            </a>
+            <a href="/memberships" class="nav-item {% if request.path == '/memberships' %}active{% endif %}">
+                <i class="fa-solid fa-id-card"></i>
+                <span>Memberships</span>
+            </a>
+            <a href="/attendance" class="nav-item {% if request.path == '/attendance' %}active{% endif %}">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                <span>Attendance</span>
+            </a>
+            <a href="/trainers" class="nav-item {% if request.path == '/trainers' %}active{% endif %}">
+                <i class="fa-solid fa-person-running"></i>
+                <span>Trainers</span>
+            </a>
+            <a href="/sessions" class="nav-item {% if request.path == '/sessions' %}active{% endif %}">
+                <i class="fa-solid fa-calendar-check"></i>
+                <span>Sessions</span>
+            </a>
+            <a href="/reports" class="nav-item {% if request.path == '/reports' %}active{% endif %}">
+                <i class="fa-solid fa-chart-bar"></i>
+                <span>Reports</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="sidebar-time" id="sidebarTime"></div>
+        </div>
+    </aside>
+
+    <div class="main-wrapper">
+        <header class="top-bar">
+            <div class="top-bar-left">
+                <h1 class="page-title">{% block page_title %}Dashboard{% endblock %}</h1>
+            </div>
+            <div class="top-bar-right">
+                <div class="top-bar-date" id="topBarDate"></div>
+                {% if session.user %}
+                <div class="user-menu">
+                    <span class="user-name">{{ session.user }}</span>
+                    <a href="/logout" class="logout-btn" title="Logout">
+                        <i class="fa-solid fa-sign-out-alt"></i>
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </header>
+
+        <main class="main-content">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <!-- MODAL BACKDROP -->
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+
+    <!-- IMAGE ZOOM MODAL -->
+    <div class="image-zoom-modal" id="imageZoomModal">
+        <div class="image-zoom-container">
+            <img id="zoomedImage" src="" alt="Zoomed image">
+            <button class="image-zoom-close" onclick="closeImageZoom()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script>
+        function zoomLogo(event) {
+            event.preventDefault();
+            const logoSrc = event.target.src;
+            const zoomedImage = document.getElementById('zoomedImage');
+            const modal = document.getElementById('imageZoomModal');
+            const backdrop = document.getElementById('modalBackdrop');
+            
+            zoomedImage.src = logoSrc;
+            modal.classList.add('active');
+            backdrop.classList.add('active');
+        }
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
